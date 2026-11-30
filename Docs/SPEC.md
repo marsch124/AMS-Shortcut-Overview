@@ -1,6 +1,6 @@
 # AMS Shortcut Overview — specification
 
-Version 0.7 (12), 30 Nov 2026. Mac only (macOS 15+), menu bar app without a Dock icon.
+Version 0.7.1 (13), 30 Nov 2026. Mac only (macOS 15+), menu bar app without a Dock icon.
 
 ## Purpose
 Help learn keyboard shortcuts by keeping the ones still being learned in sight on the desktop, one colour card per app.
@@ -71,7 +71,7 @@ Six tabs (before 0.4: five), 560 × 520, in this order: Shortcuts, Learned, Remo
 Fields: App (text + "Pick" menu of existing apps), What it does, Keys (text + ⌘ ⌥ ⌃ ⇧ buttons), "Looks like" preview. Errors: empty app, name or keys. Keys are tidied (one space between keys, single letters upper case). A new app name makes a new card. Existing shortcuts keep their place; Remove (was "Delete" before 0.4) hides the shortcut on the Removed page (an app with no visible shortcuts left shows no card but is not removed; its shortcuts stay on the Shortcuts page). Typing a removed app's name brings that app's card back.
 
 ## Cards in front of all windows (0.7)
-- System-wide key ⌃ ⌥ K (Carbon `RegisterEventHotKey`, no Accessibility permission; `App/Sources/HotKey.swift`) toggles `DesktopController.setOnTop`. Also: menu item "Show cards in front of all windows" / "Send cards back to the desktop" (shows ⌃⌥K), Settings row "Cards in front of all windows: ⌃ ⌥ K" with button "Show now", links `amsshortcuts://ontop` (toggle) and `amsshortcuts://back`.
+- System-wide key ⌃ ⌥ K (Carbon `RegisterEventHotKey`, no Accessibility permission; `App/Sources/HotKey.swift`) toggles `DesktopController.setOnTop`. Since 0.7.1 the menu item carries a 16 pt template image `cardsFrontMenuImage()` (`App/Sources/LibraryIcon.swift`), a copy of AMS-Icons app mark `shortcutCardsFront` (a back card partly hidden by a front card with a keycap; stroke 1.3 pt, round caps and joins); it is the only menu item with an image. Also: menu item "Show cards in front of all windows" / "Send cards back to the desktop" (shows ⌃⌥K), Settings row "Cards in front of all windows: ⌃ ⌥ K" with button "Show now", links `amsshortcuts://ontop` (toggle) and `amsshortcuts://back`.
 - In front: panel level `.popUpMenu`, shadow on, same frame (bottom centre). The panel may become key (still non-activating, so the app in front stays active) and takes Escape. Shown even when "Show the cards on the desktop" is off.
 - Back: Escape, ⌃ ⌥ K, or any mouse click outside the cards (global mouse monitor, no permission needed). Then level desktop-icon + 1 again, shadow off.
 - Why (30 Nov 2026): he had to hide all windows to see the cards. The Mac's own Show Desktop (fn F11, click on the wallpaper, hot corner) also still works.

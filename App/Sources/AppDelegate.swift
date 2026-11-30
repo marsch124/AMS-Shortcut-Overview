@@ -96,6 +96,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let top = item(desktop?.onTop == true ? "Send cards back to the desktop" : "Show cards in front of all windows",
                        #selector(toggleOnTop), key: "k")
         top.keyEquivalentModifierMask = [.control, .option]
+        top.image = cardsFrontMenuImage()
         menu.addItem(top)
         let show = item("Show cards on the desktop", #selector(toggleCards))
         show.state = model.showCards ? .on : .off
