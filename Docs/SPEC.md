@@ -1,6 +1,6 @@
 # AMS Shortcut Overview — specification
 
-Version 0.7.3 (15), 30 Nov 2026. Mac only (macOS 15+), menu bar app without a Dock icon.
+Version 0.7.4 (16), 30 Nov 2026. Mac only (macOS 15+), menu bar app without a Dock icon.
 
 ## Purpose
 Help learn keyboard shortcuts by keeping the ones still being learned in sight on the desktop, one colour card per app.
@@ -160,3 +160,7 @@ Why 0.6.2: the system login list (`SMAppService.mainApp`) can fail silently. On 
 
 ## Build
 `Tools/install.sh` (XcodeGen + xcodebuild, installs to `~/Applications`; since 0.6.2 it stops the running app politely first and afterwards checks that the app runs under the keeper). Rules: `cd Core && swift test` (29 tests; 0.7.3 added one: Quiz me can be off for one card; 0.7 had 28 and added one: Alfred is a ready-made app with 8 shortcuts; 0.6.2 had 27; 0.6.2 added two: of two copies the earlier one stays, and the keeper's start order; 0.6.1 had 25, 0.6 had 24, 0.5 had 22, 0.4 had 21 and before 0.4 there were 7: the earlier ones plus tests for weeks in a row, the Removed page, saving, loading and the safety copies, in 0.5 one that checks an exported file reads back exactly as the list was, learned and removed ones included, and in 0.6 two: a file that is not a list is refused, and replacing keeps the list from before as its own copy and the new list reads back exactly, and in 0.6.1 one: the counts tell the list and the Removed page apart). The tests run automatically on GitHub after every change to the code (free, the repository is public). Icon: `Tools/make-icon.py`.
+
+## Arranging cards and the trophy row (0.7.4)
+- Shortcuts page starts with `CardBoard` (`ManageView.swift`): `Rules.cardRows(model.visibleGroups, perRow: model.cardsPerRow)` drawn top row first, so it matches the desktop; tiles 134 pt wide, subheadline semibold in the card's own fill/title colours (day and night), "≡" grip, caption "≡ Drag a card onto another to put it there. The rows are the same as on your desktop." Drag = `.draggable(uuidString)` / `.dropDestination(for: String.self)`; target tile gets a 2 pt outline in its accent colour. Drop → `Rules.moveGroup(_:onto:in:)`: the dragged card takes the target's place (inserted after it when coming from before), removed apps keep their place. Test `testDraggingACardOntoAnotherTakesItsPlace`. The "Move left"/"Move right" header buttons are gone (his rule: arranging is drag and drop, never buttons); `Rules.moveGroup(_:by:in:)` stays in Core with its test, unused by the app.
+- Learned page: under the "This week" line, from `weekStreak >= 2`, one trophy (`Mark.learned`, 16 pt) per week, at most 12 then "+N", and "N weeks in a row", green, id `weekStreakTrophies`. The top line no longer carries `streakWords` (one place per page for the number); the menu line keeps it.

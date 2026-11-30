@@ -369,8 +369,9 @@ final class AppModel: ObservableObject {
         }
     }
 
-    func moveGroup(_ id: UUID, by step: Int) {
-        change { lib in Rules.moveGroup(id, by: step, in: &lib) }
+    /// Drag and drop on the Shortcuts page: the card takes the place of the one it is dropped on.
+    func moveGroup(_ id: UUID, onto target: UUID) {
+        change { lib in Rules.moveGroup(id, onto: target, in: &lib) }
     }
 
     func groupName(of id: UUID) -> String? {

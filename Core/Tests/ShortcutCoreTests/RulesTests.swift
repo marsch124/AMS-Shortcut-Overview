@@ -38,6 +38,17 @@ final class RulesTests: XCTestCase {
         XCTAssertEqual(Rules.counts(lib.groups), Rules.Counts(apps: 1, shortcuts: 2, removedApps: 1, removedShortcuts: 3))
     }
 
+    func testDraggingACardOntoAnotherTakesItsPlace() {
+        var lib = ShortcutLibrary(groups: ["A", "B", "C", "D"].map { AppGroup(name: $0, colour: "blue", shortcuts: []) })
+        let id = { (n: String) in lib.groups.first { $0.name == n }!.id }
+        Rules.moveGroup(id("A"), onto: id("C"), in: &lib)
+        XCTAssertEqual(lib.groups.map(\.name), ["B", "C", "A", "D"])
+        Rules.moveGroup(id("D"), onto: id("B"), in: &lib)
+        XCTAssertEqual(lib.groups.map(\.name), ["D", "B", "C", "A"])
+        Rules.moveGroup(id("C"), onto: id("C"), in: &lib)
+        XCTAssertEqual(lib.groups.map(\.name), ["D", "B", "C", "A"], "dropped on itself: nothing moves")
+    }
+
     func testKeyPartsAndClean() {
         XCTAssertEqual(Rules.keyParts("⌘⇧F"), ["⌘", "⇧", "F"])
         XCTAssertEqual(Rules.keyParts("⌥ Space"), ["⌥", "Space"])

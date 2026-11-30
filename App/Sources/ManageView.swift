@@ -52,6 +52,7 @@ struct ShortcutsPage: View {
 
     var body: some View {
         VStack(spacing: 8) {
+            CardBoard(model: model)
             List {
                 ForEach(model.groups) { g in
                     Section {
@@ -125,8 +126,6 @@ struct GroupHeader: View {
                 .disabled(!model.quiz)
                 .help(model.quiz ? "Untick to always show this card's keys" : "Quiz me is off for all cards (Settings)")
                 .accessibilityIdentifier("quizApp-\(group.name)")
-            Button("Move left") { model.moveGroup(group.id, by: -1) }.buttonStyle(.borderless)
-            Button("Move right") { model.moveGroup(group.id, by: 1) }.buttonStyle(.borderless)
             Button("Remove") { askRemove = true }.buttonStyle(.borderless)
                 .accessibilityIdentifier("removeApp-\(group.name)")
         }
@@ -138,6 +137,61 @@ struct GroupHeader: View {
         } message: {
             Text("The card and its \(group.shortcuts.count) shortcuts move to the Removed page. Bring them back from there any time.")
         }
+    }
+}
+
+// MARK: Card board (drag and drop)
+
+/// The cards as they sit on the desktop, in the same rows (bottom row at the bottom).
+/// Drag a card onto another to put it in that card's place.
+struct CardBoard: View {
+    @ObservedObject var model: AppModel
+    @State private var target: UUID?
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let rows = Rules.cardRows(model.visibleGroups, perRow: model.cardsPerRow)
+        VStack(spacing: 4) {
+            Text("≡ Drag a card onto another to put it there. The rows are the same as on your desktop.")
+                .font(.caption).foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            ForEach(Array(rows.enumerated().reversed()), id: \.offset) { _, row in
+                HStack(spacing: 6) {
+                    ForEach(row) { g in tile(g) }
+                }
+            }
+        }
+        .padding(8)
+        .background(RoundedRectangle(cornerRadius: 8).fill(Color.secondary.opacity(0.08)))
+        .accessibilityIdentifier("cardBoard")
+    }
+
+    private func tile(_ g: AppGroup) -> some View {
+        let c = CardColours.of(g.colour, dark: scheme == .dark)
+        return HStack(spacing: 5) {
+            Text("≡").foregroundStyle(c.title.opacity(0.6))
+            Text(g.name).font(.subheadline.weight(.semibold)).foregroundStyle(c.title).lineLimit(1)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 7).padding(.vertical, 5)
+        .frame(width: 134)
+        .background(RoundedRectangle(cornerRadius: 6).fill(c.fill))
+        .overlay(RoundedRectangle(cornerRadius: 6)
+            .stroke(CardColours.accent(g.colour), lineWidth: target == g.id ? 2 : 0))
+        .contentShape(Rectangle())
+        .draggable(g.id.uuidString) {
+            Text(g.name).font(.callout.weight(.semibold)).padding(6)
+                .background(RoundedRectangle(cornerRadius: 6).fill(c.fill))
+        }
+        .dropDestination(for: String.self) { items, _ in
+            guard let s = items.first, let id = UUID(uuidString: s) else { return false }
+            model.moveGroup(id, onto: g.id)
+            return true
+        } isTargeted: { on in
+            if on { target = g.id } else if target == g.id { target = nil }
+        }
+        .help("Drag onto another card to put \(g.name) there")
+        .accessibilityIdentifier("boardCard-\(g.name)")
     }
 }
 
@@ -157,9 +211,21 @@ struct LearnedPage: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             VStack(alignment: .leading, spacing: 6) {
-            (Text(Image(nsImage: Mark.learned.menuImage())).baselineOffset(-2) + Text(" This week: \(model.learnedThisWeek) learned · \(model.learnedInAll) learned in all\(model.streakWords)"))
+            (Text(Image(nsImage: Mark.learned.menuImage())).baselineOffset(-2) + Text(" This week: \(model.learnedThisWeek) learned · \(model.learnedInAll) learned in all"))
                 .font(.callout).foregroundStyle(CardColours.accent("green"))
                 .accessibilityIdentifier("learnedThisWeek")
+            if model.weekStreak >= 2 {
+                HStack(spacing: 2) {
+                    ForEach(0..<min(model.weekStreak, 12), id: \.self) { _ in
+                        Image(nsImage: Mark.learned.menuImage())
+                    }
+                    if model.weekStreak > 12 { Text("+\(model.weekStreak - 12)").font(.caption) }
+                    Text("\(model.weekStreak) weeks in a row").font(.caption).padding(.leading, 4)
+                }
+                .foregroundStyle(CardColours.accent("green"))
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("weekStreakTrophies")
+            }
             List {
                 ForEach(groups) { g in
                     Section {

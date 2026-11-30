@@ -187,6 +187,16 @@ public enum Rules {
         lib.groups.swapAt(shown[p], shown[p + step])
     }
 
+    /// Drag and drop: the card `id` takes the place of the card `target`, which (with the cards
+    /// between) moves one place along. Only the order changes; removed apps keep their place.
+    public static func moveGroup(_ id: UUID, onto target: UUID, in lib: inout ShortcutLibrary) {
+        guard id != target, let from = lib.groups.firstIndex(where: { $0.id == id }),
+              let to = lib.groups.firstIndex(where: { $0.id == target }) else { return }
+        let g = lib.groups.remove(at: from)
+        let at = lib.groups.firstIndex(where: { $0.id == target })! + (from < to ? 1 : 0)
+        lib.groups.insert(g, at: at)
+    }
+
     // MARK: Weeks in a row
 
     /// How many weeks in a row at least one shortcut was learned. The current week does not
