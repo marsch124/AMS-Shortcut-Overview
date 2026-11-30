@@ -191,13 +191,13 @@ struct AppCard: View {
                     .padding(.horizontal, 4).background(c.mark, in: Capsule())
             }
             Spacer(minLength: 6)
-            let hidden = model.quiz && pointing != s.id && !revealed.contains(s.id)
+            let hidden = Rules.quizzes(group, quizOn: model.quiz) && pointing != s.id && !revealed.contains(s.id)
             KeyCaps(keys: s.keys, fill: c.key, text: c.keyText, hidden: hidden)
                 .contentShape(Rectangle())
                 .onTapGesture {
                     if revealed.contains(s.id) { revealed.remove(s.id) } else { revealed.insert(s.id) }
                 }
-                .help(model.quiz ? "Point here or click to see the keys" : "")
+                .help(Rules.quizzes(group, quizOn: model.quiz) ? "Point here or click to see the keys" : "")
                 .accessibilityIdentifier("keys-\(s.name)")
         }
         .contentShape(Rectangle())
@@ -208,6 +208,12 @@ struct AppCard: View {
             Button("Change…") { AppDelegate.shared.openEditor(shortcut: s, appName: group.name) }
             if recheck { Button("Still learning") { model.bringBack(s.id) } }
             Button("I know it") { tick(s) }
+            if model.quiz {
+                Divider()
+                Button(group.noQuiz ? "Quiz me on this card" : "Show the keys on this card") {
+                    model.setQuiz(group.noQuiz, group: group.id)
+                }
+            }
         }
     }
 

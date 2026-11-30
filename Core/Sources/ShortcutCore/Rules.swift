@@ -160,6 +160,9 @@ public enum Rules {
         }
     }
 
+    /// 0.7.1: a card hides its keys only while "Quiz me" is on AND the card itself is not set to show them.
+    public static func quizzes(_ group: AppGroup, quizOn: Bool) -> Bool { quizOn && !group.noQuiz }
+
     public static func removeGroup(_ id: UUID, in lib: inout ShortcutLibrary, now: Date) {
         if let g = lib.groups.firstIndex(where: { $0.id == id }) { lib.groups[g].removedAt = now }
     }

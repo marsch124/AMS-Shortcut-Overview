@@ -363,6 +363,12 @@ final class AppModel: ObservableObject {
         }
     }
 
+    func setQuiz(_ on: Bool, group: UUID) {
+        change { lib in
+            if let g = lib.groups.firstIndex(where: { $0.id == group }) { lib.groups[g].noQuiz = !on }
+        }
+    }
+
     func moveGroup(_ id: UUID, by step: Int) {
         change { lib in Rules.moveGroup(id, by: step, in: &lib) }
     }

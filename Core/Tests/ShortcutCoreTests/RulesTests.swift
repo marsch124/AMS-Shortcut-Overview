@@ -213,4 +213,21 @@ final class RulesTests: XCTestCase {
         XCTAssertEqual(alfred.shortcuts.count, 8)
         XCTAssertTrue(alfred.shortcuts.allSatisfy { !$0.keys.isEmpty })
     }
+
+    func testQuizCanBeOffForOneCard() throws {
+        // 0.7.1: one card can always show its keys while Quiz me is on for the others.
+        var alfred = AppGroup(name: "Alfred", colour: "pink")
+        let finder = AppGroup(name: "Finder", colour: "blue")
+        XCTAssertTrue(Rules.quizzes(alfred, quizOn: true))
+        alfred.noQuiz = true
+        XCTAssertFalse(Rules.quizzes(alfred, quizOn: true))
+        XCTAssertTrue(Rules.quizzes(finder, quizOn: true))
+        XCTAssertFalse(Rules.quizzes(finder, quizOn: false))
+        // Kept in the file, and an older file without it reads as "quiz on".
+        let lib = ShortcutLibrary(groups: [alfred])
+        let back = try ShortcutLibrary.decode(JSONEncoder().encode(lib))
+        XCTAssertEqual(back.groups.first?.noQuiz, true)
+        let old = try ShortcutLibrary.decode(Data(#"{"groups":[{"name":"Mail","colour":"pink"}]}"#.utf8))
+        XCTAssertEqual(old.groups.first?.noQuiz, false)
+    }
 }

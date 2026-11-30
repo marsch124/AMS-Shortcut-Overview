@@ -120,6 +120,11 @@ struct GroupHeader: View {
             .help("Click to try the next colour")
             Text(group.name).font(.headline).foregroundStyle(CardColours.accent(group.colour))
             Spacer()
+            Toggle("Quiz me", isOn: Binding(get: { !group.noQuiz }, set: { model.setQuiz($0, group: group.id) }))
+                .toggleStyle(.checkbox)
+                .disabled(!model.quiz)
+                .help(model.quiz ? "Untick to always show this card's keys" : "Quiz me is off for all cards (Settings)")
+                .accessibilityIdentifier("quizApp-\(group.name)")
             Button("Move left") { model.moveGroup(group.id, by: -1) }.buttonStyle(.borderless)
             Button("Move right") { model.moveGroup(group.id, by: 1) }.buttonStyle(.borderless)
             Button("Remove") { askRemove = true }.buttonStyle(.borderless)
@@ -280,7 +285,7 @@ struct LookPage: View {
             .accessibilityIdentifier("dailyPickSwitch")
             Toggle(isOn: $model.quiz) {
                 Text("Quiz me")
-                Text("The keys hide until you point at a row or click them.")
+                Text("The keys hide until you point at a row or click them. Untick \"Quiz me\" next to an app on the Shortcuts page to always show its keys.")
             }
             .accessibilityIdentifier("quizSwitch")
             Toggle(isOn: $atLogin) {

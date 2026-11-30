@@ -42,13 +42,16 @@ public struct AppGroup: Codable, Identifiable, Equatable {
     public var shortcuts: [Shortcut]
     /// The whole app moved to the Removed page: its card is hidden, its shortcuts are kept.
     public var removedAt: Date?
+    /// 0.7.1: "Quiz me" is off for this card only; its keys always show.
+    public var noQuiz: Bool
 
-    public init(id: UUID = UUID(), name: String, colour: String, shortcuts: [Shortcut] = [], removedAt: Date? = nil) {
+    public init(id: UUID = UUID(), name: String, colour: String, shortcuts: [Shortcut] = [], removedAt: Date? = nil,
+                noQuiz: Bool = false) {
         self.id = id; self.name = name; self.colour = colour; self.shortcuts = shortcuts
-        self.removedAt = removedAt
+        self.removedAt = removedAt; self.noQuiz = noQuiz
     }
 
-    enum CodingKeys: String, CodingKey { case id, name, colour, shortcuts, removedAt }
+    enum CodingKeys: String, CodingKey { case id, name, colour, shortcuts, removedAt, noQuiz }
     public init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
         id = (try? c.decodeIfPresent(UUID.self, forKey: .id)) ?? UUID()
@@ -56,6 +59,7 @@ public struct AppGroup: Codable, Identifiable, Equatable {
         colour = (try? c.decodeIfPresent(String.self, forKey: .colour)) ?? "purple"
         shortcuts = (try? c.decodeIfPresent([Shortcut].self, forKey: .shortcuts)) ?? []
         removedAt = try? c.decodeIfPresent(Date.self, forKey: .removedAt)
+        noQuiz = ((try? c.decodeIfPresent(Bool.self, forKey: .noQuiz)) ?? nil) ?? false
     }
 }
 

@@ -1,6 +1,6 @@
 # AMS Shortcut Overview — specification
 
-Version 0.7.2 (14), 30 Nov 2026. Mac only (macOS 15+), menu bar app without a Dock icon.
+Version 0.7.3 (15), 30 Nov 2026. Mac only (macOS 15+), menu bar app without a Dock icon.
 
 ## Purpose
 Help learn keyboard shortcuts by keeping the ones still being learned in sight on the desktop, one colour card per app.
@@ -27,6 +27,9 @@ Help learn keyboard shortcuts by keeping the ones still being learned in sight o
 - Pointing at a row (hover) shows the real keys; moving away hides them. Clicking the hidden keys pins them shown until clicked again (pinned state is per row, kept in memory only, cleared when the switch goes off).
 - Tick, right-click menu and + button work as usual.
 - Both switches are stored in the app's settings (UserDefaults), shown in Settings and in the menu bar menu, and always in sync.
+
+## Quiz me per card (0.7.3)
+`AppGroup.noQuiz` (stored as `noQuiz`, missing = false). A card hides its keys only when `Rules.quizzes(group, quizOn:)` = global "Quiz me" AND not `noQuiz`. Shortcuts page: checkbox "Quiz me" per app (disabled while the global switch is off). Card row right-click: "Show the keys on this card" / "Quiz me on this card" (only while the global switch is on). Why: 30 Nov 2026 he wanted the Alfred cards readable while the others stay a quiz.
 
 ## Colours (day / night)
 Seven: purple, coral, teal, blue, pink, amber, green. Day: pale fill (50), dark title (800), darker text (900), strong mark (600), white key caps. Night: deep fill (800), pale title (100), pale text (50), light mark (200/400), dark translucent key caps. New apps take the first colour no app uses yet. The main button always uses the strong day colour (full colour by day and night).
@@ -156,4 +159,4 @@ Why 0.6.2: the system login list (`SMAppService.mainApp`) can fail silently. On 
 `amsshortcuts://settings | add | day | night | system | snapshot` — snapshot writes `cards-<look>.png` (and the open windows) to `~/Library/Caches/com.schabbauer.AMSShortcutOverview/`.
 
 ## Build
-`Tools/install.sh` (XcodeGen + xcodebuild, installs to `~/Applications`; since 0.6.2 it stops the running app politely first and afterwards checks that the app runs under the keeper). Rules: `cd Core && swift test` (28 tests; 0.7 added one: Alfred is a ready-made app with 8 shortcuts; 0.6.2 had 27; 0.6.2 added two: of two copies the earlier one stays, and the keeper's start order; 0.6.1 had 25, 0.6 had 24, 0.5 had 22, 0.4 had 21 and before 0.4 there were 7: the earlier ones plus tests for weeks in a row, the Removed page, saving, loading and the safety copies, in 0.5 one that checks an exported file reads back exactly as the list was, learned and removed ones included, and in 0.6 two: a file that is not a list is refused, and replacing keeps the list from before as its own copy and the new list reads back exactly, and in 0.6.1 one: the counts tell the list and the Removed page apart). The tests run automatically on GitHub after every change to the code (free, the repository is public). Icon: `Tools/make-icon.py`.
+`Tools/install.sh` (XcodeGen + xcodebuild, installs to `~/Applications`; since 0.6.2 it stops the running app politely first and afterwards checks that the app runs under the keeper). Rules: `cd Core && swift test` (29 tests; 0.7.3 added one: Quiz me can be off for one card; 0.7 had 28 and added one: Alfred is a ready-made app with 8 shortcuts; 0.6.2 had 27; 0.6.2 added two: of two copies the earlier one stays, and the keeper's start order; 0.6.1 had 25, 0.6 had 24, 0.5 had 22, 0.4 had 21 and before 0.4 there were 7: the earlier ones plus tests for weeks in a row, the Removed page, saving, loading and the safety copies, in 0.5 one that checks an exported file reads back exactly as the list was, learned and removed ones included, and in 0.6 two: a file that is not a list is refused, and replacing keeps the list from before as its own copy and the new list reads back exactly, and in 0.6.1 one: the counts tell the list and the Removed page apart). The tests run automatically on GitHub after every change to the code (free, the repository is public). Icon: `Tools/make-icon.py`.
