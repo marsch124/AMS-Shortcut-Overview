@@ -18,6 +18,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var manageWindow: NSWindow?
     private var editorWindow: NSWindow?
     private var stopSignal: DispatchSourceSignal?
+    private var hotKey: HotKey?
 
     override init() { super.init(); AppDelegate.shared = self }
 
@@ -62,6 +63,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         statusItem.menu = menu
 
         desktop = DesktopController(model: model)
+        hotKey = HotKey { [weak self] in self?.desktop?.toggleOnTop() }
         // On a test list the app shows as a normal app (Dock icon), so click checks can find it.
         if AppModel.testFolder != nil { NSApp.setActivationPolicy(.regular) }
 
@@ -91,6 +93,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(item("Add shortcut…", #selector(addShortcut), key: "n"))
         menu.addItem(item("Shortcuts and settings…", #selector(openManage), key: ","))
         menu.addItem(.separator())
+        let top = item(desktop?.onTop == true ? "Send cards back to the desktop" : "Show cards in front of all windows",
+                       #selector(toggleOnTop), key: "k")
+        top.keyEquivalentModifierMask = [.control, .option]
+        menu.addItem(top)
         let show = item("Show cards on the desktop", #selector(toggleCards))
         show.state = model.showCards ? .on : .off
         menu.addItem(show)
@@ -118,6 +124,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func addShortcut() { openEditor(shortcut: nil, appName: "") }
     @objc private func toggleCards() { model.showCards.toggle(); desktop?.refresh() }
+    @objc private func toggleOnTop() { desktop?.toggleOnTop() }
     @objc private func toggleDaily() { model.dailyPick.toggle(); desktop?.refresh() }
     @objc private func toggleQuiz() { model.quiz.toggle(); desktop?.refresh() }
     @objc private func quit() { NSApp.terminate(nil) }
@@ -158,6 +165,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
               let host = URL(string: s)?.host else { return }
         switch host {
         case "settings": openManage()
+        case "ontop": desktop?.toggleOnTop()   // also the Alfred keyword "keys"
+        case "back": desktop?.setOnTop(false)
         case "export":   // for checks: writes an export next to the pictures, without the Save window
             let dir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
                 .appendingPathComponent("com.schabbauer.AMSShortcutOverview", isDirectory: true)
@@ -169,7 +178,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             openManage()
             NotificationCenter.default.post(name: .showPage, object: "settings")
             model.offerList(at: file)
-        case "removed", "learned", "shortcuts", "settings-page":
+        case "removed", "learned", "shortcuts", "settings-page", "guide", "news":
             openManage()
             NotificationCenter.default.post(name: .showPage, object: host == "settings-page" ? "settings" : host)
         case "dailyOn", "dailyOff": model.dailyPick = host == "dailyOn"; desktop?.refresh()

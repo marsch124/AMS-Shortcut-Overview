@@ -61,6 +61,7 @@ final class AppModel: ObservableObject {
     init() {
         load()
         addFinderAndXcodeOnce()
+        addAlfredOnce()
         timer = Timer.scheduledTimer(withTimeInterval: 3600, repeats: true) { [weak self] _ in
             Task { @MainActor in
                 self?.now = Date()
@@ -115,6 +116,16 @@ final class AppModel: ObservableObject {
         UserDefaults.standard.set(true, forKey: flag)
         let new = Self.readyMade.filter { ["Finder", "Xcode"].contains($0.name) }
         let t = Date()   // the moment of the click, not the hourly clock
+        change { lib in for g in new { Rules.addReadyMade(g, to: &lib, now: t) } }
+    }
+
+    /// 0.7: Alfred joins an existing list once (his switch from Raycast to Alfred). Raycast stays.
+    private func addAlfredOnce() {
+        let flag = "addedAlfred07"
+        guard AppModel.testFolder == nil, !UserDefaults.standard.bool(forKey: flag) else { return }
+        UserDefaults.standard.set(true, forKey: flag)
+        let new = Self.readyMade.filter { $0.name == "Alfred" }
+        let t = Date()
         change { lib in for g in new { Rules.addReadyMade(g, to: &lib, now: t) } }
     }
 

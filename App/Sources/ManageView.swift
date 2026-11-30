@@ -261,6 +261,14 @@ struct LookPage: View {
     var body: some View {
         Form {
             Toggle("Show the cards on the desktop", isOn: $model.showCards)
+            LabeledContent {
+                Button("Show now") { AppDelegate.shared.desktop?.setOnTop(true) }
+                    .buttonStyle(.borderedProminent)
+                    .accessibilityIdentifier("showOnTopButton")
+            } label: {
+                Text("Cards in front of all windows: ⌃ ⌥ K")
+                Text("Works in any app, or type \"keys\" in Alfred. Escape, ⌃ ⌥ K again or a click elsewhere sends them back.")
+            }
             Stepper("Shortcuts per card: \(model.rowsPerCard)", value: $model.rowsPerCard, in: 3...12)
             Toggle(isOn: $model.dailyPick) {
                 Text("Today's shortcuts")
@@ -339,18 +347,40 @@ struct LookPage: View {
 
 struct GuidePage: View {
     let sections: [GuideSection]
+    @Environment(\.colorScheme) private var scheme
+    @State private var big: NSImage?
+
+    private func picture(_ name: String) -> NSImage? {
+        Bundle.main.image(forResource: "\(name)-\(scheme == .dark ? "night" : "day")")
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 ForEach(sections) { s in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(s.title).font(.headline).foregroundStyle(CardColours.accent(s.colour))
+                        if let name = s.picture, let img = picture(name) {
+                            Button { big = img } label: {
+                                Image(nsImage: img).resizable().scaledToFit().frame(maxHeight: 150)
+                            }
+                            .buttonStyle(.plain)
+                            .help("Click to see it bigger")
+                            .accessibilityIdentifier("guidePicture-\(name)")
+                        }
                         Text(s.body).fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
             .padding(8)
             .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .sheet(isPresented: Binding(get: { big != nil }, set: { if !$0 { big = nil } })) {
+            VStack(spacing: 8) {
+                if let big { Image(nsImage: big).resizable().scaledToFit().frame(maxWidth: 900, maxHeight: 520) }
+                Button("Done") { big = nil }.keyboardShortcut(.defaultAction)
+            }
+            .padding(12)
         }
     }
 }

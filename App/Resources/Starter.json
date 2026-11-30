@@ -304,6 +304,44 @@
           "keys": "⌃ ⌘ S"
         }
       ]
+    },
+    {
+      "name": "Alfred",
+      "colour": "pink",
+      "shortcuts": [
+        {
+          "name": "Open Alfred",
+          "keys": "⌥ Space"
+        },
+        {
+          "name": "Show actions",
+          "keys": "→"
+        },
+        {
+          "name": "Reveal in Finder",
+          "keys": "⌘ ↩"
+        },
+        {
+          "name": "Quick Look",
+          "keys": "⇧"
+        },
+        {
+          "name": "Open result by number",
+          "keys": "⌘ 1"
+        },
+        {
+          "name": "Actions on selection",
+          "keys": "⌘ ⌥ ⌃ /"
+        },
+        {
+          "name": "Snippets",
+          "keys": "⌘ ⌥ P"
+        },
+        {
+          "name": "Alfred settings",
+          "keys": "⌘ ,"
+        }
+      ]
     }
   ]
 }

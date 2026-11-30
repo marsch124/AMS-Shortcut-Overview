@@ -203,4 +203,14 @@ final class RulesTests: XCTestCase {
         XCTAssertFalse(Keeper.handsOver(wanted: true, openedByKeeper: false, plain: true, inApplications: true))
         XCTAssertFalse(Keeper.handsOver(wanted: true, openedByKeeper: false, plain: false, inApplications: false))
     }
+
+    func testAlfredIsReadyMade() throws {
+        // 0.7: Alfred is a ready-made app with 8 shortcuts, each with keys.
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .appendingPathComponent("../../../App/Resources/Starter.json").standardized
+        let lib = try ShortcutLibrary.decode(Data(contentsOf: url))
+        let alfred = try XCTUnwrap(lib.groups.first { $0.name == "Alfred" })
+        XCTAssertEqual(alfred.shortcuts.count, 8)
+        XCTAssertTrue(alfred.shortcuts.allSatisfy { !$0.keys.isEmpty })
+    }
 }

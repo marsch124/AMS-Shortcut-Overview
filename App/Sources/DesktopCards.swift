@@ -16,8 +16,15 @@ final class DesktopPanel: NSPanel {
         hidesOnDeactivate = false
         isReleasedWhenClosed = false
     }
-    override var canBecomeKey: Bool { false }
+    /// In front of all windows the panel takes the keys, so Escape sends the cards back.
+    var onTop = false
+    var onEscape: (() -> Void)?
+    override var canBecomeKey: Bool { onTop }
     override var canBecomeMain: Bool { false }
+    override func keyDown(with event: NSEvent) {
+        if onTop, event.keyCode == 53 { onEscape?() } else { super.keyDown(with: event) }
+    }
+    override func cancelOperation(_ sender: Any?) { if onTop { onEscape?() } }
 }
 
 @MainActor
@@ -25,11 +32,15 @@ final class DesktopController {
     let panel = DesktopPanel()
     private let host: NSHostingView<CardStrip>
     private var bag = Set<AnyCancellable>()
+    private var clickAway: Any?
+    /// The cards are in front of all windows (⌃ ⌥ K, the menu or the Alfred keyword).
+    private(set) var onTop = false
 
     init(model: AppModel) {
         host = NSHostingView(rootView: CardStrip(model: model))
         host.setAccessibilityIdentifier("desktopCards")
         panel.contentView = host
+        panel.onEscape = { [weak self] in self?.setOnTop(false) }
         model.objectWillChange
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in DispatchQueue.main.async { self?.refresh() } }
@@ -44,7 +55,7 @@ final class DesktopController {
         let model = AppModel.shared
         panel.appearance = model.look == "day" ? NSAppearance(named: .aqua)
             : model.look == "night" ? NSAppearance(named: .darkAqua) : nil
-        guard model.showCards, !model.visibleGroups.isEmpty, let screen = NSScreen.main else {
+        guard model.showCards || onTop, !model.visibleGroups.isEmpty, let screen = NSScreen.main else {
             panel.orderOut(nil); return
         }
         let area = screen.visibleFrame
@@ -56,7 +67,32 @@ final class DesktopController {
         let width = min(size.width, area.width - 24)
         let frame = NSRect(x: area.midX - width / 2, y: area.minY + 14, width: width, height: size.height)
         panel.setFrame(frame, display: true)
-        panel.orderFrontRegardless()
+        if onTop {
+            panel.makeKeyAndOrderFront(nil)
+        } else {
+            panel.orderFrontRegardless()
+        }
+    }
+
+    func toggleOnTop() { setOnTop(!onTop) }
+
+    /// Brings the cards in front of all windows, or sends them back to the desktop.
+    func setOnTop(_ on: Bool) {
+        onTop = on
+        panel.onTop = on
+        panel.level = on ? .popUpMenu
+            : NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopIconWindow)) + 1)
+        panel.hasShadow = on
+        if let clickAway { NSEvent.removeMonitor(clickAway); self.clickAway = nil }
+        if on {
+            // A click anywhere outside the cards sends them back.
+            clickAway = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
+                DispatchQueue.main.async { self?.setOnTop(false) }
+            }
+        } else if panel.isKeyWindow {
+            panel.resignKey()
+        }
+        refresh()
     }
 
     /// Writes a picture of the cards for checks.
@@ -151,7 +187,7 @@ struct AppCard: View {
             Text(s.name).font(.callout).foregroundStyle(c.text).lineLimit(1)
                 .strikethrough(done, color: c.mark)
             if recheck {
-                Text("Recheck").font(.caption2.weight(.medium)).foregroundStyle(c.fill)
+                Text("Still know it?").font(.caption2.weight(.medium)).foregroundStyle(c.fill)
                     .padding(.horizontal, 4).background(c.mark, in: Capsule())
             }
             Spacer(minLength: 6)

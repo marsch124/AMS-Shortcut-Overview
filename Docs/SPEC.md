@@ -1,6 +1,6 @@
 # AMS Shortcut Overview — specification
 
-Version 0.6.2 (11), 18 Nov 2026. Mac only (macOS 15+), menu bar app without a Dock icon.
+Version 0.7 (12), 30 Nov 2026. Mac only (macOS 15+), menu bar app without a Dock icon.
 
 ## Purpose
 Help learn keyboard shortcuts by keeping the ones still being learned in sight on the desktop, one colour card per app.
@@ -69,6 +69,19 @@ Six tabs (before 0.4: five), 560 × 520, in this order: Shortcuts, Learned, Remo
 
 ## Editor (Cancel / Save, Escape = Cancel, Return = Save)
 Fields: App (text + "Pick" menu of existing apps), What it does, Keys (text + ⌘ ⌥ ⌃ ⇧ buttons), "Looks like" preview. Errors: empty app, name or keys. Keys are tidied (one space between keys, single letters upper case). A new app name makes a new card. Existing shortcuts keep their place; Remove (was "Delete" before 0.4) hides the shortcut on the Removed page (an app with no visible shortcuts left shows no card but is not removed; its shortcuts stay on the Shortcuts page). Typing a removed app's name brings that app's card back.
+
+## Cards in front of all windows (0.7)
+- System-wide key ⌃ ⌥ K (Carbon `RegisterEventHotKey`, no Accessibility permission; `App/Sources/HotKey.swift`) toggles `DesktopController.setOnTop`. Also: menu item "Show cards in front of all windows" / "Send cards back to the desktop" (shows ⌃⌥K), Settings row "Cards in front of all windows: ⌃ ⌥ K" with button "Show now", links `amsshortcuts://ontop` (toggle) and `amsshortcuts://back`.
+- In front: panel level `.popUpMenu`, shadow on, same frame (bottom centre). The panel may become key (still non-activating, so the app in front stays active) and takes Escape. Shown even when "Show the cards on the desktop" is off.
+- Back: Escape, ⌃ ⌥ K, or any mouse click outside the cards (global mouse monitor, no permission needed). Then level desktop-icon + 1 again, shadow off.
+- Why (30 Nov 2026): he had to hide all windows to see the cards. The Mac's own Show Desktop (fn F11, click on the wallpaper, hot corner) also still works.
+
+## Alfred (0.7)
+- Ready-made "Alfred", pink, 8 shortcuts (Starter.json): Open Alfred ⌥ Space (his settings), Show actions →, Reveal in Finder ⌘ ↩, Quick Look ⇧, Open result by number ⌘ 1 (alfredapp.com cheatsheet / universal actions pages), Actions on selection ⌘ ⌥ ⌃ / (his setting; default ⌘ ⌥ \\), Snippets ⌘ ⌥ P (his setting), Alfred settings ⌘ , (cheatsheet). Left out: clipboard history ⌘ ⌥ C (he has no clipboard key set, only the keyword "clip"). Alfred 6.0.3 changed no default keys.
+- Added once to an existing list (flag `addedAlfred07`); Raycast stays. A fresh install still starts with the five apps of before.
+- Workflow `Alfred/AMS Shortcut Overview.alfredworkflow` (source in `Alfred/source/`, bundle id `com.schabbauer.alfred.shortcutoverview`): keywords keys → ontop, keysadd → add, keyssettings → settings, keysquiz → quizOn, keysquizoff → quizOff.
+- Recheck rows show "Still know it?" instead of "Recheck" (mark check #7, 19 Nov).
+- How it works: sections may carry a picture (`GuideSection.picture`, files `<name>-day.png` / `<name>-night.png` in Resources, from a test list), click = bigger in a sheet with Done.
 
 ## Menu bar menu
 Status item `autosaveName` "shortcutOverview"; first start writes `NSStatusItem Preferred Position shortcutOverview` = 222 (pt from the right; Tidy Bar drawer 40, Mic Check 177, Deck Mate 266, Tidy Bar line 380) so the icon is on the always-shown side and right of the notch. ⌘-drag moves are remembered.
@@ -143,4 +156,4 @@ Why 0.6.2: the system login list (`SMAppService.mainApp`) can fail silently. On 
 `amsshortcuts://settings | add | day | night | system | snapshot` — snapshot writes `cards-<look>.png` (and the open windows) to `~/Library/Caches/com.schabbauer.AMSShortcutOverview/`.
 
 ## Build
-`Tools/install.sh` (XcodeGen + xcodebuild, installs to `~/Applications`; since 0.6.2 it stops the running app politely first and afterwards checks that the app runs under the keeper). Rules: `cd Core && swift test` (27 tests; 0.6.2 added two: of two copies the earlier one stays, and the keeper's start order; 0.6.1 had 25, 0.6 had 24, 0.5 had 22, 0.4 had 21 and before 0.4 there were 7: the earlier ones plus tests for weeks in a row, the Removed page, saving, loading and the safety copies, in 0.5 one that checks an exported file reads back exactly as the list was, learned and removed ones included, and in 0.6 two: a file that is not a list is refused, and replacing keeps the list from before as its own copy and the new list reads back exactly, and in 0.6.1 one: the counts tell the list and the Removed page apart). The tests run automatically on GitHub after every change to the code (free, the repository is public). Icon: `Tools/make-icon.py`.
+`Tools/install.sh` (XcodeGen + xcodebuild, installs to `~/Applications`; since 0.6.2 it stops the running app politely first and afterwards checks that the app runs under the keeper). Rules: `cd Core && swift test` (28 tests; 0.7 added one: Alfred is a ready-made app with 8 shortcuts; 0.6.2 had 27; 0.6.2 added two: of two copies the earlier one stays, and the keeper's start order; 0.6.1 had 25, 0.6 had 24, 0.5 had 22, 0.4 had 21 and before 0.4 there were 7: the earlier ones plus tests for weeks in a row, the Removed page, saving, loading and the safety copies, in 0.5 one that checks an exported file reads back exactly as the list was, learned and removed ones included, and in 0.6 two: a file that is not a list is refused, and replacing keeps the list from before as its own copy and the new list reads back exactly, and in 0.6.1 one: the counts tell the list and the Removed page apart). The tests run automatically on GitHub after every change to the code (free, the repository is public). Icon: `Tools/make-icon.py`.
