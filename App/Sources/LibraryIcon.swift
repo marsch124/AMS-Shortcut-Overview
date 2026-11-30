@@ -37,37 +37,67 @@ func keysMenuBarImage() -> NSImage {
     return image
 }
 
-/// 16x16 pt template image of the AMS-Icons app mark "shortcutCardsFront" (a card with a key,
-/// in front of another card) for the menu line "Show cards in front of all windows".
-func cardsFrontMenuImage() -> NSImage {
-    let size = NSSize(width: 16, height: 16)
-    let image = NSImage(size: size, flipped: true) { rect in
-        let s = rect.width / 24
-        func p(_ x: CGFloat, _ y: CGFloat) -> NSPoint { NSPoint(x: x * s, y: y * s) }
-        let k: CGFloat = 0.552
-        let back = NSBezierPath()
-        // The card behind: only the parts the front card does not cover.
-        back.move(to: p(6.5, 14.5))
-        back.line(to: p(5.5, 14.5))
-        back.curve(to: p(3.5, 12.5), controlPoint1: p(5.5 - 2 * k, 14.5), controlPoint2: p(3.5, 12.5 + 2 * k))
-        back.line(to: p(3.5, 5.5))
-        back.curve(to: p(5.5, 3.5), controlPoint1: p(3.5, 5.5 - 2 * k), controlPoint2: p(5.5 - 2 * k, 3.5))
-        back.line(to: p(13.5, 3.5))
-        back.curve(to: p(15.5, 5.5), controlPoint1: p(13.5 + 2 * k, 3.5), controlPoint2: p(15.5, 5.5 - 2 * k))
-        back.line(to: p(15.5, 6.5))
-        let front = NSBezierPath(roundedRect: NSRect(x: 8.5 * s, y: 8.5 * s, width: 12 * s, height: 11 * s),
-                                 xRadius: 2 * s, yRadius: 2 * s)
-        let key = NSBezierPath(roundedRect: NSRect(x: 11.5 * s, y: 12 * s, width: 6 * s, height: 4 * s),
-                               xRadius: 1.5 * s, yRadius: 1.5 * s)
-        NSColor.black.setStroke()
-        for path in [back, front, key] {
-            path.lineWidth = 1.3
-            path.lineCapStyle = .round
-            path.lineJoinStyle = .round
-            path.stroke()
+/// The AMS-Icons drawings this app shows in its menu bar menu and on the Settings page, copied
+/// from AMS-Icons (AppMarks.swift / HandIconCatalog.swift) on the 24-point grid. One mark, one meaning.
+enum Mark: String {
+    case cardsFront, cardsDesktop, add, settings, today, quiz, learned, version, quit, warning
+
+    var path: String {
+        switch self {
+        // AppMark.shortcutCardsFront: the cards in front of all windows.
+        case .cardsFront: return "M6.5 14.5h-1a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1 M10.5 8.5h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Z M13 12h3a1.5 1.5 0 0 1 1.5 1.5v1a1.5 1.5 0 0 1-1.5 1.5h-3a1.5 1.5 0 0 1-1.5-1.5v-1a1.5 1.5 0 0 1 1.5-1.5Z"
+        // AppMark.shortcutCardsDesktop: the cards on the desktop.
+        case .cardsDesktop: return "M5.5 4h13a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z M9 20.5h6 M12 17v3.5 M8 10.5h8a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-1a1 1 0 0 1 1-1Z"
+        // AppMark.shortcutAdd: add a shortcut.
+        case .add: return "M7 4.5h10a3.5 3.5 0 0 1 3.5 3.5v8a3.5 3.5 0 0 1-3.5 3.5H7A3.5 3.5 0 0 1 3.5 16V8A3.5 3.5 0 0 1 7 4.5Z M12 8.5v7 M8.5 12h7"
+        // AppMark.shortcutSettings: the list and its settings.
+        case .settings: return "M4 8h9 M17 8h3 M15 5.5v5 M4 16h3 M11 16h9 M9 13.5v5"
+        // AppMark.today (a sun): today's pick.
+        case .today: return "M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M12 2.8v2.4 M12 18.8v2.4 M2.8 12h2.4 M18.8 12h2.4 M5.5 5.5l1.7 1.7 M16.8 16.8l1.7 1.7 M5.5 18.5l1.7-1.7 M16.8 7.2l1.7-1.7"
+        // AppMark.question: Quiz me.
+        case .quiz: return "M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0 M9.6 9.6A2.4 2.4 0 1 1 12 12v1.8 M12 16.8h.01"
+        // Hand icon "trophy": what you learned.
+        case .learned: return "M7.5 3.5h9v5a4.5 4.5 0 0 1-9 0Z M7.5 5H4.5v1.5a3 3 0 0 0 3.3 3 M16.5 5h3v1.5a3 3 0 0 1-3.3 3 M12 13v3.5 M9.5 16.5h5l1 4h-7Z"
+        // AppMark.info: the version.
+        case .version: return "M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0 M12 11v5.5 M12 8h.01"
+        // AppMark.powerOff: quit.
+        case .quit: return "M12 3v8.5 M7.5 6.2a7.5 7.5 0 1 0 9 0"
+        // AppMark.warning: the list could not be saved.
+        case .warning: return "M12 4 3.5 19.5h17Z M12 10v4.5 M12 17h.01"
         }
-        return true
     }
-    image.isTemplate = true
-    return image
+
+    /// A 16 pt template image for a menu line (stroke 1.3 pt, round ends and joins).
+    /// `tint` makes it a coloured (non-template) image, e.g. red for the warning line.
+    func menuImage(tint: NSColor? = nil) -> NSImage {
+        let d = path
+        let image = NSImage(size: NSSize(width: 16, height: 16), flipped: true) { rect in
+            let k = rect.width / 24
+            let cg = SVGPath.path(d).cgPath
+            var t = CGAffineTransform(scaleX: k, y: k)
+            guard let scaled = cg.copy(using: &t) else { return false }
+            let ctx = NSGraphicsContext.current!.cgContext
+            ctx.addPath(scaled)
+            ctx.setLineWidth(1.3)
+            ctx.setLineCap(.round)
+            ctx.setLineJoin(.round)
+            ctx.setStrokeColor((tint ?? .black).cgColor)
+            ctx.strokePath()
+            return true
+        }
+        image.isTemplate = tint == nil
+        return image
+    }
+}
+
+/// A mark drawn in SwiftUI at any size, in the colour around it.
+struct MarkView: View {
+    let mark: Mark
+    var size: CGFloat = 14
+    var body: some View {
+        GridShape(d: mark.path)
+            .stroke(style: StrokeStyle(lineWidth: 1.9 * size / 24, lineCap: .round, lineJoin: .round))
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
+    }
 }

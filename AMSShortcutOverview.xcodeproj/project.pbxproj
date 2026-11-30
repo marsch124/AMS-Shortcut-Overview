@@ -13,6 +13,7 @@
 		469C672B79CB6987FB396F41 /* Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3A96AA9C519D4290E188374 /* Palette.swift */; };
 		526A49E6195C192AD8D40A76 /* cards-night.png in Resources */ = {isa = PBXBuildFile; fileRef = 788CF004EE99AAB5ED343FF5 /* cards-night.png */; };
 		5558F1196A3C2AB71D28C281 /* Guide.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E5452E7EE37329191AC52B3 /* Guide.swift */; };
+		5C98C2C6CF19869D8C69183D /* SVGPath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8153CC5C298C626F1B91FC52 /* SVGPath.swift */; };
 		5E1E875096AF3889E3C95177 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = C3BF42A81B83CC628943138B /* AppIcon.icns */; };
 		5ECE8B3AAFC4863034A686B7 /* cards-day.png in Resources */ = {isa = PBXBuildFile; fileRef = DC64676D06399A62CC4E895C /* cards-day.png */; };
 		6AE642D13DF1DB1455B91033 /* HotKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB47E75E7FB29E133F8DD9AD /* HotKey.swift */; };
@@ -29,6 +30,7 @@
 		4E5452E7EE37329191AC52B3 /* Guide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Guide.swift; sourceTree = "<group>"; };
 		746914B30C0AF4048DC3BB68 /* EditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorView.swift; sourceTree = "<group>"; };
 		788CF004EE99AAB5ED343FF5 /* cards-night.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "cards-night.png"; sourceTree = "<group>"; };
+		8153CC5C298C626F1B91FC52 /* SVGPath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGPath.swift; sourceTree = "<group>"; };
 		9B0D1CC927478B3115EBA28A /* Core */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Core; path = Core; sourceTree = SOURCE_ROOT; };
 		A9924AD47EC0EC338D9DE21B /* Starter.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Starter.json; sourceTree = "<group>"; };
 		AC080356F32D5A371EDC65C0 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
@@ -68,6 +70,7 @@
 				C137C3EC4C2A5AC34693E1AC /* LibraryIcon.swift */,
 				DEFFDD30C01D211A946F0642 /* ManageView.swift */,
 				C3A96AA9C519D4290E188374 /* Palette.swift */,
+				8153CC5C298C626F1B91FC52 /* SVGPath.swift */,
 			);
 			path = Sources;
 			sourceTree = "<group>";
@@ -206,6 +209,7 @@
 				D311327BE33EF8D208E5849F /* LibraryIcon.swift in Sources */,
 				A3E36D0717956F48C8329968 /* ManageView.swift in Sources */,
 				469C672B79CB6987FB396F41 /* Palette.swift in Sources */,
+				5C98C2C6CF19869D8C69183D /* SVGPath.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

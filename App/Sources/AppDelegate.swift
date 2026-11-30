@@ -87,39 +87,43 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             warn.target = self
             warn.attributedTitle = NSAttributedString(string: "Could not save your list",
                                                       attributes: [.foregroundColor: NSColor.systemRed])
+            warn.image = Mark.warning.menuImage(tint: .systemRed)
             menu.addItem(warn)
             menu.addItem(.separator())
         }
-        menu.addItem(item("Add shortcut…", #selector(addShortcut), key: "n"))
-        menu.addItem(item("Shortcuts and settings…", #selector(openManage), key: ","))
+        menu.addItem(item("Add shortcut…", #selector(addShortcut), key: "n", mark: .add))
+        menu.addItem(item("Shortcuts and settings…", #selector(openManage), key: ",", mark: .settings))
         menu.addItem(.separator())
         let top = item(desktop?.onTop == true ? "Send cards back to the desktop" : "Show cards in front of all windows",
                        #selector(toggleOnTop), key: "k")
         top.keyEquivalentModifierMask = [.control, .option]
-        top.image = cardsFrontMenuImage()
+        top.image = (desktop?.onTop == true ? Mark.cardsDesktop : Mark.cardsFront).menuImage()
         menu.addItem(top)
-        let show = item("Show cards on the desktop", #selector(toggleCards))
+        let show = item("Show cards on the desktop", #selector(toggleCards), mark: .cardsDesktop)
         show.state = model.showCards ? .on : .off
         menu.addItem(show)
-        let daily = item("Today's shortcuts", #selector(toggleDaily))
+        let daily = item("Today's shortcuts", #selector(toggleDaily), mark: .today)
         daily.state = model.dailyPick ? .on : .off
         menu.addItem(daily)
-        let quiz = item("Quiz me", #selector(toggleQuiz))
+        let quiz = item("Quiz me", #selector(toggleQuiz), mark: .quiz)
         quiz.state = model.quiz ? .on : .off
         menu.addItem(quiz)
         menu.addItem(.separator())
         let week = NSMenuItem(title: "Learned this week: \(model.learnedThisWeek)\(model.streakWords)", action: nil, keyEquivalent: "")
         week.isEnabled = false
+        week.image = Mark.learned.menuImage()
         menu.addItem(week)
         let v = NSMenuItem(title: "Version \(Guide.version)", action: nil, keyEquivalent: "")
         v.isEnabled = false
+        v.image = Mark.version.menuImage()
         menu.addItem(v)
-        menu.addItem(item("Quit AMS Shortcut Overview", #selector(quit), key: "q"))
+        menu.addItem(item("Quit AMS Shortcut Overview", #selector(quit), key: "q", mark: .quit))
     }
 
-    private func item(_ title: String, _ action: Selector, key: String = "") -> NSMenuItem {
+    private func item(_ title: String, _ action: Selector, key: String = "", mark: Mark? = nil) -> NSMenuItem {
         let i = NSMenuItem(title: title, action: action, keyEquivalent: key)
         i.target = self
+        i.image = mark?.menuImage()
         return i
     }
 

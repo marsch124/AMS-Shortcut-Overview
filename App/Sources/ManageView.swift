@@ -262,7 +262,10 @@ struct LookPage: View {
         Form {
             Toggle("Show the cards on the desktop", isOn: $model.showCards)
             LabeledContent {
-                Button("Show now") { AppDelegate.shared.desktop?.setOnTop(true) }
+                Button { AppDelegate.shared.desktop?.setOnTop(true) } label: {
+                    Label { Text("Show now") } icon: { Image(nsImage: Mark.cardsFront.menuImage()) }
+                        .labelStyle(.titleAndIcon)
+                }
                     .buttonStyle(.borderedProminent)
                     .accessibilityIdentifier("showOnTopButton")
             } label: {
