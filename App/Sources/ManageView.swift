@@ -157,7 +157,7 @@ struct LearnedPage: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             VStack(alignment: .leading, spacing: 6) {
-            Text("This week: \(model.learnedThisWeek) learned · \(model.learnedInAll) learned in all\(model.streakWords)")
+            (Text(Image(nsImage: Mark.learned.menuImage())).baselineOffset(-2) + Text(" This week: \(model.learnedThisWeek) learned · \(model.learnedInAll) learned in all\(model.streakWords)"))
                 .font(.callout).foregroundStyle(CardColours.accent("green"))
                 .accessibilityIdentifier("learnedThisWeek")
             List {
@@ -265,7 +265,7 @@ struct LookPage: View {
 
     var body: some View {
         Form {
-            Toggle("Show the cards on the desktop", isOn: $model.showCards)
+            Toggle(isOn: $model.showCards) { (Text(Image(nsImage: Mark.cardsDesktop.menuImage())).baselineOffset(-2) + Text(" Show the cards on the desktop")) }
             LabeledContent {
                 Button { AppDelegate.shared.desktop?.setOnTop(true) } label: {
                     Label { Text("Show now") } icon: { Image(nsImage: Mark.cardsFront.menuImage()) }
@@ -279,12 +279,12 @@ struct LookPage: View {
             }
             Stepper("Shortcuts per card: \(model.rowsPerCard)", value: $model.rowsPerCard, in: 3...12)
             Toggle(isOn: $model.dailyPick) {
-                Text("Today's shortcuts")
+                (Text(Image(nsImage: Mark.today.menuImage())).baselineOffset(-2) + Text(" Today's shortcuts"))
                 Text("A fresh pick on every card each day, instead of list order.")
             }
             .accessibilityIdentifier("dailyPickSwitch")
             Toggle(isOn: $model.quiz) {
-                Text("Quiz me")
+                (Text(Image(nsImage: Mark.quiz.menuImage())).baselineOffset(-2) + Text(" Quiz me"))
                 Text("The keys hide until you point at a row or click them. Untick \"Quiz me\" next to an app on the Shortcuts page to always show its keys.")
             }
             .accessibilityIdentifier("quizSwitch")
@@ -330,7 +330,7 @@ struct LookPage: View {
                 if !model.importNote.isEmpty { Text(model.importNote) }
                 if let problem = model.importProblem { Text(problem).foregroundStyle(.red) }
             }
-            LabeledContent("Version", value: Guide.version)
+            LabeledContent { Text(Guide.version) } label: { (Text(Image(nsImage: Mark.version.menuImage())).baselineOffset(-2) + Text(" Version")) }
         }
         .formStyle(.grouped)
         .confirmationDialog(model.askingUndo ? "Put your earlier list back?" : "Replace your list with this one?",
