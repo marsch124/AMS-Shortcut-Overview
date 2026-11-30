@@ -263,14 +263,17 @@ final class AppModel: ObservableObject {
     var removedShortcuts: [AppGroup] { Rules.removedShortcuts(library.groups) }
 
     /// Weeks in a row with at least one shortcut learned.
-    var weekStreak: Int { Rules.weekStreak(library.groups, now: Date()) }
+    var weekStreak: Int { Rules.weekStreak(library.groups, now: Date(), calendar: Rules.mondayWeeks) }
 
     /// "Learned this week: 3" and, from two weeks up, " · 2 weeks in a row".
     var streakWords: String { weekStreak >= 2 ? " · \(weekStreak) weeks in a row" : "" }
 
     func status(_ s: Shortcut) -> ShortcutStatus { Rules.status(s, now: now) }
 
-    var learnedThisWeek: Int { Rules.learnedThisWeek(library.groups, now: Date()) }
+    var learnedThisWeek: Int { Rules.learnedThisWeek(library.groups, now: Date(), calendar: Rules.mondayWeeks) }
+
+    /// Learned per week, Monday to Sunday, the last 4 weeks, oldest first (the last is this week).
+    var lastWeeks: [Int] { Rules.weekCounts(library.groups, now: Date()) }
 
     var learnedInAll: Int { groups.reduce(0) { $0 + Rules.learnedCount($1, now: now) } }
 

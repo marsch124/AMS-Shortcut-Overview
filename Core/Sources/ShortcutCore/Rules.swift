@@ -197,6 +197,31 @@ public enum Rules {
         lib.groups.insert(g, at: at)
     }
 
+    // MARK: Last weeks
+
+    /// A calendar whose weeks run Monday to Sunday, whatever the Mac's region says.
+    public static var mondayWeeks: Calendar {
+        var cal = Calendar.current
+        cal.firstWeekday = 2
+        cal.minimumDaysInFirstWeek = 4
+        return cal
+    }
+
+    /// Learned count per week for the last `weeks` weeks (Monday to Sunday), oldest first;
+    /// the last figure is the current week.
+    public static func weekCounts(_ groups: [AppGroup], now: Date, weeks: Int = 4,
+                                  calendar: Calendar = mondayWeeks) -> [Int] {
+        guard weeks > 0, let this = calendar.dateInterval(of: .weekOfYear, for: now)?.start else { return [] }
+        let starts = (0..<weeks).reversed().compactMap { calendar.date(byAdding: .weekOfYear, value: -$0, to: this) }
+        var counts = Array(repeating: 0, count: starts.count)
+        for s in groups.flatMap(\.shortcuts) {
+            guard let d = s.learnedAt, let w = calendar.dateInterval(of: .weekOfYear, for: d)?.start,
+                  let i = starts.firstIndex(of: w) else { continue }
+            counts[i] += 1
+        }
+        return counts
+    }
+
     // MARK: Weeks in a row
 
     /// How many weeks in a row at least one shortcut was learned. The current week does not

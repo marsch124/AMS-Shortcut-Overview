@@ -175,6 +175,19 @@ final class RulesTests: XCTestCase {
         XCTAssertEqual(Rules.weekStreak([g([d(11, 17), d(11, 3)])], now: wed, calendar: cal), 1)
     }
 
+    func testLastFourWeeksCountsPerMondayWeekOldestFirst() {
+        var cal = Rules.mondayWeeks; cal.timeZone = TimeZone(identifier: "Europe/Stockholm")!
+        let d = { (m: Int, day: Int) in cal.date(from: DateComponents(year: 2026, month: m, day: day, hour: 12))! }
+        let g = AppGroup(name: "A", colour: "blue", shortcuts: [
+            d(11, 30), d(11, 30),          // Mon 30 Nov: this week
+            d(11, 29),                     // Sun 29 Nov: last week
+            d(11, 9),                      // three weeks back
+            d(11, 1),                      // five weeks back: left out
+        ].map { Shortcut(name: "s", keys: "A", learnedAt: $0) } + [Shortcut(name: "n", keys: "N")])
+        XCTAssertEqual(Rules.weekCounts([g], now: d(12, 3), calendar: cal), [1, 0, 1, 2])
+        XCTAssertEqual(Rules.weekCounts([], now: d(12, 3), calendar: cal), [0, 0, 0, 0])
+    }
+
     func testCardsThatDoNotFitGoToARowAboveAndTheFirstKeepTheirPlace() {
         XCTAssertEqual(Rules.cardsPerRow(width: 1700), 6)      // 16-inch MacBook Pro
         XCTAssertEqual(Rules.cardsPerRow(width: 1484), 5)      // 14-inch

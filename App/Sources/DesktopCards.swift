@@ -107,6 +107,7 @@ final class DesktopController {
 
 struct CardStrip: View {
     @ObservedObject var model: AppModel
+    @StateObject private var drag = CardDrag()
 
     var body: some View {
         // Bottom row first: the first cards keep their place, later ones sit in a row above.
@@ -115,19 +116,54 @@ struct CardStrip: View {
             ForEach(Array(rows.enumerated().reversed()), id: \.offset) { _, row in
                 HStack(alignment: .bottom, spacing: 10) {
                     ForEach(row) { group in
-                        AppCard(model: model, group: group)
+                        AppCard(model: model, group: group, drag: drag)
                     }
                 }
+                // The row with the card being dragged is drawn on top, so the card stays visible.
+                .zIndex(row.contains { $0.id == drag.moving } ? 1 : 0)
             }
         }
+        .coordinateSpace(name: CardDrag.space)
+        .onPreferenceChange(CardFrames.self) { drag.frames = $0 }
         .padding(2)
         .fixedSize()
+    }
+}
+
+/// Dragging a card by its heading onto another card on the desktop. Built on a plain drag
+/// gesture (not the Mac's drag and drop), because the cards' app is never the active app.
+@MainActor
+final class CardDrag: ObservableObject {
+    static let space = "cardStrip"
+    @Published var moving: UUID?
+    @Published var offset: CGSize = .zero
+    @Published var target: UUID?
+    var frames: [UUID: CGRect] = [:]
+
+    func changed(_ id: UUID, _ v: DragGesture.Value) {
+        moving = id
+        offset = v.translation
+        target = frames.first { $0.key != id && $0.value.contains(v.location) }?.key
+    }
+
+    func ended(_ id: UUID, _ v: DragGesture.Value, model: AppModel) {
+        let onto = frames.first { $0.key != id && $0.value.contains(v.location) }?.key
+        moving = nil; offset = .zero; target = nil
+        if let onto { model.moveGroup(id, onto: onto) }
+    }
+}
+
+struct CardFrames: PreferenceKey {
+    static var defaultValue: [UUID: CGRect] = [:]
+    static func reduce(value: inout [UUID: CGRect], nextValue: () -> [UUID: CGRect]) {
+        value.merge(nextValue()) { $1 }
     }
 }
 
 struct AppCard: View {
     @ObservedObject var model: AppModel
     let group: AppGroup
+    @ObservedObject var drag: CardDrag
     @Environment(\.colorScheme) private var scheme
     @State private var ticking: Set<UUID> = []
     @State private var pointing: UUID?
@@ -138,10 +174,22 @@ struct AppCard: View {
         let shown = model.cardRows(group)
         let rows = Array(shown.prefix(max(1, model.rowsPerCard)))
         let learned = Rules.learnedCount(group, now: model.now)
+        let moving = drag.moving == group.id
 
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 6) {
-                Text(group.name).font(.headline).foregroundStyle(c.title)
+                // Only the heading (≡ and the name) starts a drag; ticks, keys and + stay clicks.
+                HStack(spacing: 5) {
+                    Text("≡").font(.headline).foregroundStyle(c.title.opacity(0.55))
+                        .accessibilityIdentifier("cardGrip-\(group.name)")
+                    Text(group.name).font(.headline).foregroundStyle(c.title)
+                }
+                .contentShape(Rectangle())
+                .gesture(DragGesture(minimumDistance: 4, coordinateSpace: .named(CardDrag.space))
+                    .onChanged { drag.changed(group.id, $0) }
+                    .onEnded { drag.ended(group.id, $0, model: model) })
+                .help("Drag by the heading onto another card to put \(group.name) there")
+                .accessibilityIdentifier("cardHeading-\(group.name)")
                 if model.dailyPick {
                     Text("Today").font(.caption2.weight(.medium)).foregroundStyle(c.mark)
                         .accessibilityIdentifier("todayLabel-\(group.name)")
@@ -170,6 +218,15 @@ struct AppCard: View {
         .padding(.horizontal, 10).padding(.vertical, 8)
         .frame(width: 260, alignment: .leading)
         .background(c.fill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+            .stroke(CardColours.accent(group.colour), lineWidth: drag.target == group.id ? 3 : 0))
+        .background(GeometryReader { geo in
+            Color.clear.preference(key: CardFrames.self, value: [group.id: geo.frame(in: .named(CardDrag.space))])
+        })
+        .opacity(moving ? 0.85 : 1)
+        .shadow(color: .black.opacity(moving ? 0.25 : 0), radius: 6, y: 2)
+        .offset(moving ? drag.offset : .zero)
+        .zIndex(moving ? 1 : 0)
         .accessibilityIdentifier("card-\(group.name)")
     }
 

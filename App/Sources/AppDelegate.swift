@@ -113,11 +113,39 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         week.isEnabled = false
         week.image = Mark.learned.menuImage()
         menu.addItem(week)
+        let counts = model.lastWeeks
+        let weeks = NSMenuItem(title: "Last 4 weeks: \(counts.map(String.init).joined(separator: " · ")), this week last",
+                               action: nil, keyEquivalent: "")
+        weeks.isEnabled = false
+        weeks.image = weekBarsImage(counts)
+        weeks.setAccessibilityIdentifier("lastFourWeeks")
+        menu.addItem(weeks)
         let v = NSMenuItem(title: "Version \(Guide.version)", action: nil, keyEquivalent: "")
         v.isEnabled = false
         v.image = Mark.version.menuImage()
         menu.addItem(v)
         menu.addItem(item("Quit AMS Shortcut Overview", #selector(quit), key: "q", mark: .quit))
+    }
+
+    /// Four tiny bars, one per week (oldest left, this week right); an empty week is a dot.
+    private func weekBarsImage(_ counts: [Int]) -> NSImage {
+        let image = NSImage(size: NSSize(width: 16, height: 16), flipped: true) { rect in
+            let top = max(1, counts.max() ?? 1)
+            let ctx = NSGraphicsContext.current!.cgContext
+            ctx.setStrokeColor(NSColor.black.cgColor)
+            ctx.setLineWidth(2.2)
+            ctx.setLineCap(.round)
+            for (i, n) in counts.enumerated() {
+                let x = 2.5 + CGFloat(i) * 3.7
+                let h = n == 0 ? 0 : 1.5 + 10.5 * CGFloat(n) / CGFloat(top)
+                ctx.move(to: CGPoint(x: x, y: 14))
+                ctx.addLine(to: CGPoint(x: x, y: 14 - h))
+            }
+            ctx.strokePath()
+            return true
+        }
+        image.isTemplate = true
+        return image
     }
 
     private func item(_ title: String, _ action: Selector, key: String = "", mark: Mark? = nil) -> NSMenuItem {
