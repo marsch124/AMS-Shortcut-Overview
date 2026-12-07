@@ -143,16 +143,7 @@ struct TopPanelView: View {
             Text("Drag here to move · click a shortcut to change it").font(.caption2).foregroundStyle(c.mark)
                 .lineLimit(1).minimumScaleFactor(0.7)
             Spacer(minLength: 4)
-            Button { AppDelegate.shared.openPage("toppanel") } label: {
-                MarkShape(mark: .pen).stroke(c.mark, style: StrokeStyle(lineWidth: 1.4, lineCap: .round, lineJoin: .round))
-                    .frame(width: 13, height: 13)
-                    .padding(.horizontal, 6).padding(.vertical, 2)
-                    .contentShape(Capsule())
-                    .overlay(Capsule().stroke(c.mark.opacity(0.6), lineWidth: 1))
-            }
-            .buttonStyle(.plain)
-            .help("Design the panel: name the headings, change their colours and pick shortcuts")
-            .accessibilityIdentifier("topPanelDesign")
+            PenButton(c: c)
         }
         .frame(height: 18)
         .contentShape(Rectangle())
@@ -172,13 +163,9 @@ struct TopPanelView: View {
             Spacer()
             ResizeMark().stroke(c.mark, style: StrokeStyle(lineWidth: 1.4, lineCap: .round))
                 .frame(width: 10, height: 10).padding(3)
-                .contentShape(Rectangle())
-                .gesture(DragGesture(minimumDistance: 2, coordinateSpace: .global)
-                    .onChanged { _ in
-                        if !state.dragging { state.controller?.beginDrag() }
-                        state.controller?.resizeDrag()
-                    }
-                    .onEnded { _ in state.controller?.endDrag() })
+                // 0.9.2: a plain AppKit grip, 26 pt wide, so the drag always takes (the SwiftUI drag
+                // on the tiny mark did not start for him).
+                .overlay(ResizeGrip(controller: state.controller).frame(width: 26, height: 22))
                 .help("Drag the corner to make the panel wider or narrower")
                 .accessibilityIdentifier("topPanelCorner")
         }
@@ -225,5 +212,47 @@ struct ResizeMark: Shape {
         p.move(to: CGPoint(x: r.maxX, y: r.minY)); p.addLine(to: CGPoint(x: r.minX, y: r.maxY))
         p.move(to: CGPoint(x: r.maxX, y: r.midY)); p.addLine(to: CGPoint(x: r.midX, y: r.maxY))
         return p
+    }
+}
+
+/// 0.9.2: the pen that opens the Design page. No box around it; a soft highlight only while
+/// the pointer is over it (his ask: the yellow box only when passing over).
+struct PenButton: View {
+    let c: CardColours
+    @State private var over = false
+
+    var body: some View {
+        Button { AppDelegate.shared.openPage("toppanel") } label: {
+            MarkShape(mark: .pen).stroke(c.mark, style: StrokeStyle(lineWidth: 1.4, lineCap: .round, lineJoin: .round))
+                .frame(width: 13, height: 13)
+                .padding(.horizontal, 6).padding(.vertical, 2)
+                .background(Capsule().fill(c.mark.opacity(over ? 0.18 : 0)))
+                .overlay(Capsule().stroke(c.mark.opacity(0.6), lineWidth: 1))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .focusable(false)
+        .onHover { over = $0 }
+        .help("Design the panel: name the headings, change their colours and pick shortcuts")
+        .accessibilityLabel("Design the panel")
+        .accessibilityIdentifier("topPanelDesign")
+    }
+}
+
+/// 0.9.2: the resize corner as a plain AppKit view: it takes the mouse itself, shows the
+/// left-right resize pointer, and drives the controller's resize.
+struct ResizeGrip: NSViewRepresentable {
+    weak var controller: TopPanelController?
+    func makeNSView(context: Context) -> GripView { let v = GripView(); v.controller = controller; return v }
+    func updateNSView(_ v: GripView, context: Context) { v.controller = controller }
+
+    final class GripView: NSView {
+        weak var controller: TopPanelController?
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+        override var mouseDownCanMoveWindow: Bool { false }
+        override func resetCursorRects() { addCursorRect(bounds, cursor: .resizeLeftRight) }
+        override func mouseDown(with e: NSEvent) { MainActor.assumeIsolated { controller?.beginDrag() } }
+        override func mouseDragged(with e: NSEvent) { MainActor.assumeIsolated { controller?.resizeDrag() } }
+        override func mouseUp(with e: NSEvent) { MainActor.assumeIsolated { controller?.endDrag() } }
     }
 }
