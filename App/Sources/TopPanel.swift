@@ -136,7 +136,7 @@ struct TopPanelView: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// The strip at the top: drag it to move the panel; Design opens the Top panel page.
+    /// The strip at the top: drag it to move the panel; the pen opens the Top panel page.
     private func strip(_ c: CardColours) -> some View {
         HStack(spacing: 6) {
             Text("≡").font(.headline).foregroundStyle(c.mark)
@@ -144,12 +144,14 @@ struct TopPanelView: View {
                 .lineLimit(1).minimumScaleFactor(0.7)
             Spacer(minLength: 4)
             Button { AppDelegate.shared.openPage("toppanel") } label: {
-                Text("Design").font(.caption.weight(.medium)).foregroundStyle(c.mark)
-                    .padding(.horizontal, 6).padding(.vertical, 1)
+                MarkShape(mark: .pen).stroke(c.mark, style: StrokeStyle(lineWidth: 1.4, lineCap: .round, lineJoin: .round))
+                    .frame(width: 13, height: 13)
+                    .padding(.horizontal, 6).padding(.vertical, 2)
+                    .contentShape(Capsule())
                     .overlay(Capsule().stroke(c.mark.opacity(0.6), lineWidth: 1))
             }
             .buttonStyle(.plain)
-            .help("Name the headings, change their colours and pick shortcuts")
+            .help("Design the panel: name the headings, change their colours and pick shortcuts")
             .accessibilityIdentifier("topPanelDesign")
         }
         .frame(height: 18)
@@ -190,7 +192,7 @@ struct TopPanelView: View {
             Text(h.name).font(.headline).foregroundStyle(c.title).lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
             if lines.isEmpty {
-                Text("Nothing picked yet. Design picks shortcuts.").font(.caption).foregroundStyle(c.mark)
+                Text("Nothing picked yet. Click the pen to pick shortcuts.").font(.caption).foregroundStyle(c.mark)
             }
             ForEach(lines) { line in
                 HStack(spacing: 6) {

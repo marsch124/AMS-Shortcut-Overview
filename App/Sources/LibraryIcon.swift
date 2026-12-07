@@ -40,7 +40,7 @@ func keysMenuBarImage() -> NSImage {
 /// The AMS-Icons drawings this app shows in its menu bar menu and on the Settings page, copied
 /// from AMS-Icons (AppMarks.swift / HandIconCatalog.swift) on the 24-point grid. One mark, one meaning.
 enum Mark: String {
-    case cardsFront, cardsDesktop, add, settings, today, quiz, learned, version, quit, warning
+    case cardsFront, cardsDesktop, add, settings, today, quiz, learned, version, quit, warning, pen
 
     var path: String {
         switch self {
@@ -64,6 +64,8 @@ enum Mark: String {
         case .quit: return "M12 3v8.5 M7.5 6.2a7.5 7.5 0 1 0 9 0"
         // AppMark.warning: the list could not be saved.
         case .warning: return "M12 4 3.5 19.5h17Z M12 10v4.5 M12 17h.01"
+        // HandIcon "edit": the pen on Martin's Top Panel that opens its Design page.
+        case .pen: return "M5 15.5l.8-3.4 7.4-7.4a1.8 1.8 0 0 1 2.6 2.6l-7.4 7.4Z M11.6 6.3l2.6 2.6 M4 20.5h16"
         }
     }
 
@@ -99,5 +101,14 @@ struct MarkView: View {
             .stroke(style: StrokeStyle(lineWidth: 1.9 * size / 24, lineCap: .round, lineJoin: .round))
             .frame(width: size, height: size)
             .accessibilityHidden(true)
+    }
+}
+
+/// A Mark drawn in SwiftUI on the 24-point grid, scaled to its frame.
+struct MarkShape: Shape {
+    let mark: Mark
+    func path(in rect: CGRect) -> Path {
+        let k = min(rect.width, rect.height) / 24
+        return SVGPath.path(mark.path).applying(CGAffineTransform(scaleX: k, y: k).translatedBy(x: rect.minX / k, y: rect.minY / k))
     }
 }
