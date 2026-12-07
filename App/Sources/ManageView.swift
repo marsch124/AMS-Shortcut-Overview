@@ -128,7 +128,7 @@ struct GroupHeader: View {
                 .help("Moves this card to the Removed page. You can bring it back from there.")
                 .accessibilityIdentifier("removeApp-\(group.name)")
         }
-        .font(.caption)
+        .font(.subheadline).controlSize(.small)   // 0.9.4: Colour, Quiz me and Remove are all Apple's small controls, one text size
         .confirmationDialog("Remove \(group.name) from the desktop?", isPresented: $askRemove) {
             Button("Remove") { model.removeGroup(group.id) }
                 .keyboardShortcut(.defaultAction)
@@ -602,8 +602,7 @@ struct ColourMenu: View {
                 }
             }
         }
-        .menuStyle(.borderlessButton)
-        .font(.callout)
+        .menuStyle(.button).buttonStyle(.bordered).controlSize(.small)
         .fixedSize()
         .help("Choose the colour by name")
     }

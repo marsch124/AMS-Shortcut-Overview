@@ -213,3 +213,4 @@ Two kinds. Open links, which work in the normal app: `amsshortcuts://ontop` (tog
 - Guide: "Signs in this app" now lists every sign (panel corner slanted lines, "Design", "N more", "Still know it?", "Learned", grey notice box, red save line); Martin's Top Panel part has "Put the panel back at the top"; editor part has the "Pick" menu; ready-made apps says 9.
 
 - 0.9.3: every "Remove" on the Shortcuts page (per card) and on the Martin's Top Panel page (per pick, "Remove heading") is a `.bordered` small button, no longer a borderless grey word (his report: not visible).
+- 0.9.4: card header controls (Colour menu, Quiz me, Remove) all `.controlSize(.small)`; `ColourMenu` is `.menuStyle(.button)` + `.bordered` (was borderless at callout size, larger than its neighbours).

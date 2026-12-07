@@ -36,6 +36,10 @@ enum Guide {
     ]
 
     static let releases: [Release] = [
+        Release(version: "0.9.4 (25)", date: "7 Dec 2026", items: [
+            "Look, your report: the word \"Colour\" beside each card's name was much bigger than \"Quiz me\" and \"Remove\" next to it. Now all three are Apple's standard small controls with the same text size: \"Colour\" is a small framed menu button, \"Quiz me\" a small tick box, \"Remove\" a small framed button. The same small \"Colour\" button is on the Martin's Top Panel page.",
+            "Nothing else changed: your cards, your panel and what you learned are as before.",
+        ]),
         Release(version: "0.9.3 (24)", date: "7 Dec 2026", items: [
             "Look, your ask: \"Remove\" is now a real button you can see. Before, it was a small pale grey word at the right of each card's name on the Shortcuts page, easy to miss. Now it is a button with a frame and dark letters. It still asks first, and the card still goes to the Removed page, where you can bring it back.",
             "The same on the Martin's Top Panel page: \"Remove\" beside a pick and \"Remove heading\" are now framed buttons too (before, plain words).",
