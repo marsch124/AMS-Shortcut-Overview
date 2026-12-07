@@ -104,7 +104,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let show = item("Show cards on the desktop", #selector(toggleCards), mark: .cardsDesktop)
         show.state = model.showCards ? .on : .off
         menu.addItem(show)
-        let panelLine = item("Top panel", #selector(togglePanel), mark: .cardsFront)
+        let panelLine = item("Martin's Top Panel", #selector(togglePanel), mark: .cardsFront)
         panelLine.state = model.showPanel && !model.panel.headings.isEmpty ? .on : .off
         menu.addItem(panelLine)
         let daily = item("Today's shortcuts", #selector(toggleDaily), mark: .today)

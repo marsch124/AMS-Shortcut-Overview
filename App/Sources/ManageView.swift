@@ -26,7 +26,7 @@ struct ManageView: View {
             pages
         }
         .padding(12)
-        .frame(width: 600, height: 520)
+        .frame(width: 700, height: 520)
         .accessibilityIdentifier("manageWindow")
         .onReceive(NotificationCenter.default.publisher(for: .showPage)) { note in
             if let name = note.object as? String { page = name }
@@ -36,7 +36,7 @@ struct ManageView: View {
     private var pages: some View {
         TabView(selection: $page) {
             ShortcutsPage(model: model).tabItem { Text("Shortcuts") }.tag("shortcuts")
-            TopPanelPage(model: model).tabItem { Text("Top panel") }.tag("toppanel")
+            TopPanelPage(model: model).tabItem { Text("Martin's Top Panel") }.tag("toppanel")
             LearnedPage(model: model).tabItem { Text("Learned") }.tag("learned")
             RemovedPage(model: model).tabItem { Text("Removed") }.tag("removed")
             LookPage(model: model).tabItem { Text("Settings") }.tag("settings")
@@ -342,11 +342,11 @@ struct LookPage: View {
                     .accessibilityIdentifier("showOnTopButton")
             } label: {
                 Text("Cards in front of all windows: ⌃ ⌥ K")
-                Text("Works in any app, or type \"keys\" in Alfred. Escape, ⌃ ⌥ K again or a click elsewhere sends them back.")
+                Text("Works in any app, or type \"keys\" in Alfred. Escape, ⌃ ⌥ K again or a click elsewhere sends them back. While they are in front, ⌘ , opens these Settings.")
             }
             Toggle(isOn: $model.showPanel) {
-                Text("Show top panel")
-                Text(model.panel.headings.isEmpty ? "It shows once you add a heading on the Top panel page."
+                Text("Show Martin's Top Panel")
+                Text(model.panel.headings.isEmpty ? "It shows once you add a heading on the Martin's Top Panel page."
                      : "Your own panel at the top of the screen. It comes in front with ⌃ ⌥ K too.")
             }
             .onChange(of: model.showPanel) { _, _ in AppDelegate.shared.topPanel?.refresh() }
@@ -556,7 +556,7 @@ struct TopPanelPage: View {
             .accessibilityIdentifier("panelHeadings")
             .overlay {
                 if draft.isEmpty {
-                    Text("Your top panel has no headings yet.\nPress Add heading, name it, pick shortcuts, then Save.")
+                    Text("Martin's Top Panel has no headings yet.\nPress Add heading, name it, pick shortcuts, then Save.")
                         .multilineTextAlignment(.center).foregroundStyle(.secondary)
                 }
             }

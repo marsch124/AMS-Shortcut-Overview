@@ -25,6 +25,16 @@ final class DesktopPanel: NSPanel {
         if onTop, event.keyCode == 53 { onEscape?() } else { super.keyDown(with: event) }
     }
     override func cancelOperation(_ sender: Any?) { if onTop { onEscape?() } }
+    /// 0.8.1: while in front, ⌘ , opens Settings (the cards go back first, so the window is not hidden).
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if onTop, event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command,
+           event.charactersIgnoringModifiers == "," {
+            onEscape?()
+            DispatchQueue.main.async { AppDelegate.shared.openPage("settings") }
+            return true
+        }
+        return super.performKeyEquivalent(with: event)
+    }
 }
 
 @MainActor
