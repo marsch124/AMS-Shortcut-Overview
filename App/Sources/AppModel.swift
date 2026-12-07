@@ -17,6 +17,8 @@ final class AppModel: ObservableObject {
     @AppStorage("quiz") var quiz = false
     /// "system", "day" or "night" — for checks; normal use is "system".
     @AppStorage("look") var look = "system"
+    /// 0.8: the top panel he designs himself. It shows once it has a heading.
+    @AppStorage("showPanel") var showPanel = true
 
     /// How many cards fit side by side on the screen; the desktop sets it.
     @Published var cardsPerRow = 6
@@ -62,6 +64,7 @@ final class AppModel: ObservableObject {
         load()
         addFinderAndXcodeOnce()
         addAlfredOnce()
+        addOwnAppCardsOnce()
         timer = Timer.scheduledTimer(withTimeInterval: 3600, repeats: true) { [weak self] _ in
             Task { @MainActor in
                 self?.now = Date()
@@ -127,6 +130,39 @@ final class AppModel: ObservableObject {
         let new = Self.readyMade.filter { $0.name == "Alfred" }
         let t = Date()
         change { lib in for g in new { Rules.addReadyMade(g, to: &lib, now: t) } }
+    }
+
+    /// 0.8: two cards join his list once: his own apps' system-wide keys, and Launch Mate.
+    /// Skipped for a name already on the list, and on a test list.
+    private func addOwnAppCardsOnce() {
+        let flag = "addedOwnAppCards08"
+        guard AppModel.testFolder == nil, !UserDefaults.standard.bool(forKey: flag) else { return }
+        UserDefaults.standard.set(true, forKey: flag)
+        let t = Date()
+        func card(_ name: String, _ colour: String, _ lines: [(String, String)]) -> AppGroup {
+            AppGroup(name: name, colour: colour, shortcuts: lines.map { Shortcut(name: $0.1, keys: $0.0, addedAt: t) })
+        }
+        let new = [
+            card("My apps' keys", "blue", [
+                ("fn", "Dictation: hold to dictate"),
+                ("⌃ ⌥ Space", "PARAGON: quick capture"),
+                ("⌃ ⌥ Q", "Hand Over: capture an area"),
+                ("⌃ ⌥ C", "Calendar Menu: open the panel"),
+                ("⌃ ⌥ K", "Shortcut cards in front"),
+                ("⌘ ⌘", "Launch Mate: open the bar"),
+            ]),
+            card("Launch Mate", "purple", [
+                ("⌘ ⌘", "Open or close the bar"),
+                ("↩", "Take the chosen line"),
+                ("⌘ 1…9", "Take line 1 to 9 at once"),
+                ("Esc", "Close the bar"),
+            ]),
+        ]
+        change { lib in
+            for g in new where !lib.groups.contains(where: { $0.name.caseInsensitiveCompare(g.name) == .orderedSame }) {
+                lib.groups.append(g)
+            }
+        }
     }
 
     private func save() {
@@ -375,6 +411,33 @@ final class AppModel: ObservableObject {
     /// Drag and drop on the Shortcuts page: the card takes the place of the one it is dropped on.
     func moveGroup(_ id: UUID, onto target: UUID) {
         change { lib in Rules.moveGroup(id, onto: target, in: &lib) }
+    }
+
+    // MARK: Top panel (0.8)
+
+    var panel: TopPanel { library.panel }
+
+    func panelLines(_ h: PanelHeading) -> [PanelLine] { PanelRules.lines(h, groups: library.groups) }
+
+    /// Save on the Top panel page: the headings and picks; the place stays as it is.
+    func savePanelHeadings(_ headings: [PanelHeading]) {
+        change { lib in
+            lib.panel.headings = headings.map { h in
+                var h = h; h.name = h.name.trimmingCharacters(in: .whitespacesAndNewlines)
+                if h.name.isEmpty { h.name = "Heading" }
+                return h
+            }
+        }
+    }
+
+    /// After a drag of the strip or the corner: where the panel sits now.
+    func setPanelPlace(left: Double, top: Double, width: Double) {
+        change { lib in lib.panel.left = left; lib.panel.top = top; lib.panel.width = width }
+    }
+
+    /// Back to the start: centred at the top, as wide as its headings.
+    func resetPanelPlace() {
+        change { lib in lib.panel.left = nil; lib.panel.top = nil; lib.panel.width = nil }
     }
 
     func groupName(of id: UUID) -> String? {

@@ -36,6 +36,7 @@ struct ManageView: View {
     private var pages: some View {
         TabView(selection: $page) {
             ShortcutsPage(model: model).tabItem { Text("Shortcuts") }.tag("shortcuts")
+            TopPanelPage(model: model).tabItem { Text("Top panel") }.tag("toppanel")
             LearnedPage(model: model).tabItem { Text("Learned") }.tag("learned")
             RemovedPage(model: model).tabItem { Text("Removed") }.tag("removed")
             LookPage(model: model).tabItem { Text("Settings") }.tag("settings")
@@ -343,6 +344,13 @@ struct LookPage: View {
                 Text("Cards in front of all windows: ⌃ ⌥ K")
                 Text("Works in any app, or type \"keys\" in Alfred. Escape, ⌃ ⌥ K again or a click elsewhere sends them back.")
             }
+            Toggle(isOn: $model.showPanel) {
+                Text("Show top panel")
+                Text(model.panel.headings.isEmpty ? "It shows once you add a heading on the Top panel page."
+                     : "Your own panel at the top of the screen. It comes in front with ⌃ ⌥ K too.")
+            }
+            .onChange(of: model.showPanel) { _, _ in AppDelegate.shared.topPanel?.refresh() }
+            .accessibilityIdentifier("showPanelSwitch")
             Stepper("Shortcuts per card: \(model.rowsPerCard)", value: $model.rowsPerCard, in: 3...12)
             Toggle(isOn: $model.dailyPick) {
                 (Text(Image(nsImage: Mark.today.menuImage())).baselineOffset(-2) + Text(" Today's shortcuts"))
@@ -476,5 +484,110 @@ struct NewsPage: View {
             .padding(8)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+}
+
+
+// MARK: Top panel (0.8)
+
+/// Design the top panel: headings with his own names and colours, and the shortcuts he picks
+/// from any card. Changes wait for Save; Cancel puts the page back as it was.
+struct TopPanelPage: View {
+    @ObservedObject var model: AppModel
+    @State private var draft: [PanelHeading] = []
+    @State private var loaded = false
+
+    private var changed: Bool { draft != model.panel.headings }
+
+    var body: some View {
+        VStack(spacing: 8) {
+            List {
+                ForEach($draft) { $h in
+                    Section {
+                        let lines = PanelRules.lines(h, groups: model.library.groups)
+                        if lines.isEmpty {
+                            Text("Nothing picked yet. Use Pick shortcut below the heading.")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                        ForEach(lines) { line in
+                            HStack(spacing: 8) {
+                                Text(line.shortcut.name)
+                                Text(line.appName).font(.caption).foregroundStyle(.secondary)
+                                Spacer()
+                                let c = CardColours.of(h.colour, dark: false)
+                                KeyCaps(keys: line.shortcut.keys, fill: c.fill, text: c.title)
+                                Button("Remove") { h.picks.removeAll { $0 == line.shortcut.id } }
+                                    .buttonStyle(.borderless)
+                                    .foregroundStyle(CardColours.accent(h.colour))
+                                    .help("Takes it off the panel only. It stays on its card.")
+                            }
+                        }
+                        Menu("Pick shortcut") {
+                            ForEach(model.groups) { g in
+                                Menu(g.name) {
+                                    ForEach(g.shortcuts.filter { $0.removedAt == nil }) { s in
+                                        Button("\(s.name)   \(s.keys)") { h.picks.append(s.id) }
+                                            .disabled(h.picks.contains(s.id))
+                                    }
+                                }
+                            }
+                        }
+                        .fixedSize()
+                        .accessibilityIdentifier("pickShortcut-\(h.name)")
+                    } header: {
+                        HStack(spacing: 6) {
+                            Button { h.colour = PanelRules.colour(after: h.colour) } label: {
+                                Circle().fill(CardColours.accent(h.colour)).frame(width: 12, height: 12)
+                            }
+                            .buttonStyle(.plain)
+                            .help("Click for the next colour")
+                            TextField("Heading", text: $h.name)
+                                .textFieldStyle(.plain).font(.headline)
+                                .foregroundStyle(CardColours.accent(h.colour))
+                                .accessibilityIdentifier("headingName")
+                            Spacer()
+                            Button("Remove heading") { draft.removeAll { $0.id == h.id } }
+                                .buttonStyle(.borderless)
+                                .help("Takes the heading off the panel. The shortcuts stay on their cards.")
+                        }
+                    }
+                }
+            }
+            .accessibilityIdentifier("panelHeadings")
+            .overlay {
+                if draft.isEmpty {
+                    Text("Your top panel has no headings yet.\nPress Add heading, name it, pick shortcuts, then Save.")
+                        .multilineTextAlignment(.center).foregroundStyle(.secondary)
+                }
+            }
+            HStack {
+                Button("Add heading") {
+                    draft.append(PanelHeading(name: "Heading \(draft.count + 1)",
+                                              colour: PanelRules.nextColour(used: draft.map(\.colour))))
+                }
+                .accessibilityIdentifier("addHeading")
+                Button("Put the panel back at the top") { model.resetPanelPlace() }
+                    .help("Centred at the top of the screen, as wide as its headings")
+                Spacer()
+                Button("Cancel") { draft = model.panel.headings }
+                    .keyboardShortcut(.cancelAction)
+                    .disabled(!changed)
+                Button("Save") {
+                    model.savePanelHeadings(draft)
+                    draft = model.panel.headings
+                    if !draft.isEmpty { model.showPanel = true }
+                    AppDelegate.shared.topPanel?.refresh()
+                }
+                .keyboardShortcut(.defaultAction)
+                .buttonStyle(.borderedProminent)
+                .tint(CardColours.button("amber"))
+                .disabled(!changed)
+                .accessibilityIdentifier("savePanel")
+            }
+            Text("Drag the strip at the top of the panel to move it; drag its corner to make it wider.")
+                .font(.caption).foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .onAppear { if !loaded { draft = model.panel.headings; loaded = true } }
     }
 }

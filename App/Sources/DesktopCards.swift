@@ -92,6 +92,8 @@ final class DesktopController {
         } else if panel.isKeyWindow {
             panel.resignKey()
         }
+        // 0.8: the top panel comes in front and goes back with the cards.
+        AppDelegate.shared?.topPanel?.setOnTop(on)
         refresh()
     }
 

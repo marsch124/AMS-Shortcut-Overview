@@ -66,14 +66,19 @@ public struct AppGroup: Codable, Identifiable, Equatable {
 public struct ShortcutLibrary: Codable, Equatable {
     public var version: Int
     public var groups: [AppGroup]
+    /// 0.8: the top panel he designs himself. Lists from before 0.8 read as an empty panel.
+    public var panel: TopPanel
 
-    public init(version: Int = 1, groups: [AppGroup] = []) { self.version = version; self.groups = groups }
+    public init(version: Int = 1, groups: [AppGroup] = [], panel: TopPanel = TopPanel()) {
+        self.version = version; self.groups = groups; self.panel = panel
+    }
 
-    enum CodingKeys: String, CodingKey { case version, groups }
+    enum CodingKeys: String, CodingKey { case version, groups, panel }
     public init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
         version = (try? c.decodeIfPresent(Int.self, forKey: .version)) ?? 1
         groups = (try? c.decodeIfPresent([AppGroup].self, forKey: .groups)) ?? []
+        panel = ((try? c.decodeIfPresent(TopPanel.self, forKey: .panel)) ?? nil) ?? TopPanel()
     }
 
     public static func decode(_ data: Data) throws -> ShortcutLibrary {

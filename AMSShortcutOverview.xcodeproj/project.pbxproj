@@ -23,6 +23,7 @@
 		A3E36D0717956F48C8329968 /* ManageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEFFDD30C01D211A946F0642 /* ManageView.swift */; };
 		D13560E8976A4228EEDB7A19 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 084FEA29FD9FFACA61A0D790 /* AppDelegate.swift */; };
 		D311327BE33EF8D208E5849F /* LibraryIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = C137C3EC4C2A5AC34693E1AC /* LibraryIcon.swift */; };
+		FC92AEE49AB99F2ABCF551F5 /* TopPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F09810AA695D14F6248457EF /* TopPanel.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -42,6 +43,7 @@
 		DC64676D06399A62CC4E895C /* cards-day.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "cards-day.png"; sourceTree = "<group>"; };
 		DEFFDD30C01D211A946F0642 /* ManageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManageView.swift; sourceTree = "<group>"; };
 		EE4CC534397CDD7695551093 /* Keeper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keeper.swift; sourceTree = "<group>"; };
+		F09810AA695D14F6248457EF /* TopPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopPanel.swift; sourceTree = "<group>"; };
 		FAAEC4CF2157B5C5E9A92FCB /* AMSShortcutOverview.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AMSShortcutOverview.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -71,6 +73,7 @@
 				DEFFDD30C01D211A946F0642 /* ManageView.swift */,
 				C3A96AA9C519D4290E188374 /* Palette.swift */,
 				8153CC5C298C626F1B91FC52 /* SVGPath.swift */,
+				F09810AA695D14F6248457EF /* TopPanel.swift */,
 			);
 			path = Sources;
 			sourceTree = "<group>";
@@ -210,6 +213,7 @@
 				A3E36D0717956F48C8329968 /* ManageView.swift in Sources */,
 				469C672B79CB6987FB396F41 /* Palette.swift in Sources */,
 				5C98C2C6CF19869D8C69183D /* SVGPath.swift in Sources */,
+				FC92AEE49AB99F2ABCF551F5 /* TopPanel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

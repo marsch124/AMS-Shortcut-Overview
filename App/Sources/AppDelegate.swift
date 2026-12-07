@@ -14,6 +14,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     static private(set) var shared: AppDelegate!
     let model = AppModel.shared
     var desktop: DesktopController?
+    var topPanel: TopPanelController?
     private var statusItem: NSStatusItem!
     private var manageWindow: NSWindow?
     private var editorWindow: NSWindow?
@@ -63,6 +64,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         statusItem.menu = menu
 
         desktop = DesktopController(model: model)
+        topPanel = TopPanelController(model: model)
         hotKey = HotKey { [weak self] in self?.desktop?.toggleOnTop() }
         // On a test list the app shows as a normal app (Dock icon), so click checks can find it.
         if AppModel.testFolder != nil { NSApp.setActivationPolicy(.regular) }
@@ -102,6 +104,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let show = item("Show cards on the desktop", #selector(toggleCards), mark: .cardsDesktop)
         show.state = model.showCards ? .on : .off
         menu.addItem(show)
+        let panelLine = item("Top panel", #selector(togglePanel), mark: .cardsFront)
+        panelLine.state = model.showPanel && !model.panel.headings.isEmpty ? .on : .off
+        menu.addItem(panelLine)
         let daily = item("Today's shortcuts", #selector(toggleDaily), mark: .today)
         daily.state = model.dailyPick ? .on : .off
         menu.addItem(daily)
@@ -157,6 +162,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func addShortcut() { openEditor(shortcut: nil, appName: "") }
     @objc private func toggleCards() { model.showCards.toggle(); desktop?.refresh() }
+    /// No heading yet: opens the Top panel page to make one. Otherwise shows or hides the panel.
+    @objc private func togglePanel() {
+        if model.panel.headings.isEmpty { openPage("toppanel"); return }
+        model.showPanel.toggle(); topPanel?.refresh()
+    }
     @objc private func toggleOnTop() { desktop?.toggleOnTop() }
     @objc private func toggleDaily() { model.dailyPick.toggle(); desktop?.refresh() }
     @objc private func toggleQuiz() { model.quiz.toggle(); desktop?.refresh() }
@@ -175,6 +185,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         NSApp.activate(ignoringOtherApps: true)
         manageWindow?.makeKeyAndOrderFront(nil)
+    }
+
+    /// Opens the window on one page: "toppanel", "settings", "shortcuts"…
+    func openPage(_ name: String) {
+        openManage()
+        NotificationCenter.default.post(name: .showPage, object: name)
     }
 
     func openEditor(shortcut: Shortcut?, appName: String) {
@@ -211,7 +227,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             openManage()
             NotificationCenter.default.post(name: .showPage, object: "settings")
             model.offerList(at: file)
-        case "removed", "learned", "shortcuts", "settings-page", "guide", "news":
+        case "removed", "learned", "shortcuts", "settings-page", "guide", "news", "toppanel":
             openManage()
             NotificationCenter.default.post(name: .showPage, object: host == "settings-page" ? "settings" : host)
         case "dailyOn", "dailyOff": model.dailyPick = host == "dailyOn"; desktop?.refresh()
@@ -228,6 +244,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 .appendingPathComponent("com.schabbauer.AMSShortcutOverview", isDirectory: true)
             try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
             desktop?.snapshot(to: dir.appendingPathComponent("cards-\(model.look).png"))
+            topPanel?.snapshot(to: dir.appendingPathComponent("toppanel-\(model.look).png"))
             for (name, w) in [("manage", manageWindow), ("editor", editorWindow)] {
                 guard let w, w.isVisible, let v = w.contentView,
                       let rep = v.bitmapImageRepForCachingDisplay(in: v.bounds) else { continue }
