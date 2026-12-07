@@ -6,7 +6,18 @@ import ShortcutCore
 @main
 struct AMSShortcutOverviewApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
-    var body: some Scene { Settings { EmptyView() } }
+    var body: some Scene {
+        // SwiftUI needs one scene, but its own Settings window would be empty (0.9.5 fix: ⌘ , or the app
+        // menu's "Settings…" opened a blank "AMS Shortcut Overview Settings" window). Both now open the
+        // app's own window on its Settings page.
+        Settings { EmptyView() }
+            .commands {
+                CommandGroup(replacing: .appSettings) {
+                    Button("Settings…") { AppDelegate.shared.openPage("settings") }
+                        .keyboardShortcut(",", modifiers: .command)
+                }
+            }
+    }
 }
 
 @MainActor
