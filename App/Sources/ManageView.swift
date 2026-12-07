@@ -342,7 +342,7 @@ struct LookPage: View {
                     .accessibilityIdentifier("showOnTopButton")
             } label: {
                 Text("Cards in front of all windows: ⌃ ⌥ K")
-                Text("Works in any app, or type \"keys\" in Alfred. Escape, ⌃ ⌥ K again or a click elsewhere sends them back. While they are in front, ⌘ , opens these Settings.")
+                Text("Works in any app, or type \"keys\" in Alfred. Escape, ⌃ ⌥ K again or a click elsewhere sends them back. While they are in front, ⌘ , opens these Settings and ⌘ N adds a shortcut.")
             }
             Toggle(isOn: $model.showPanel) {
                 Text("Show Martin's Top Panel")

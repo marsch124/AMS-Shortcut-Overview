@@ -1,6 +1,6 @@
 # AMS Shortcut Overview — specification
 
-Version 0.8.1 (19), 7 Dec 2026. Mac only (macOS 15+), menu bar app without a Dock icon.
+Version 0.8.2 (20), 7 Dec 2026. Mac only (macOS 15+), menu bar app without a Dock icon.
 
 ## Purpose
 Help learn keyboard shortcuts by keeping the ones still being learned in sight on the desktop, one colour card per app.
@@ -188,3 +188,7 @@ Why 0.6.2: the system login list (`SMAppService.mainApp`) can fail silently. On 
 - Name: the panel is "Martin's Top Panel" in every visible word (window page, menu line, Settings switch, guide). Code names (TopPanel, `panel`, amsshortcuts://toppanel) unchanged.
 - ⌘ , while the cards are in front: `DesktopPanel.performKeyEquivalent` (only when `onTop`, only ⌘ alone + ","): sends cards and Martin's Top Panel back (`onEscape`), then opens the window on the Settings page. Works on either panel, whichever has the keys.
 - Window 700 pt wide (was 600) so 7 page names fit.
+
+## 0.8.2 (20)
+- ⌘ N while the cards are in front: same `performKeyEquivalent` as ⌘ , — sends both panels back, then `openEditor(shortcut: nil, appName: "")`.
+- Martin's Top Panel: a click on a line sends the panels back (if in front) and opens `openEditor(shortcut:appName:)` for that shortcut (the card it lives on). Strip text "Drag here to move · click a shortcut to change it"; line tooltip "Click to change … — from the … card".

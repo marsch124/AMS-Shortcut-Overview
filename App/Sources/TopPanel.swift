@@ -141,7 +141,7 @@ struct TopPanelView: View {
         HStack(spacing: 6) {
             Spacer()
             Text("≡").font(.headline).foregroundStyle(c.mark)
-            Text("Drag here to move").font(.caption2).foregroundStyle(c.mark)
+            Text("Drag here to move · click a shortcut to change it").font(.caption2).foregroundStyle(c.mark)
             Spacer()
         }
         .frame(height: 18)
@@ -196,10 +196,16 @@ struct TopPanelView: View {
             ForEach(lines) { line in
                 HStack(spacing: 6) {
                     Text(line.shortcut.name).font(.callout).foregroundStyle(c.text).lineLimit(1)
-                        .help("\(line.shortcut.name) — from the \(line.appName) card")
                     Spacer(minLength: 4)
                     KeyCaps(keys: line.shortcut.keys, fill: c.key, text: c.keyText)
                 }
+                .contentShape(Rectangle())
+                // 0.8.2: a click opens the shortcut to change it (the same window as "Change…" on its card).
+                .onTapGesture {
+                    AppDelegate.shared.desktop?.setOnTop(false)
+                    AppDelegate.shared.openEditor(shortcut: line.shortcut, appName: line.appName)
+                }
+                .help("Click to change \(line.shortcut.name) — from the \(line.appName) card")
                 .accessibilityIdentifier("panelLine-\(line.shortcut.name)")
             }
         }

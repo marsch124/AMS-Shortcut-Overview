@@ -25,13 +25,21 @@ final class DesktopPanel: NSPanel {
         if onTop, event.keyCode == 53 { onEscape?() } else { super.keyDown(with: event) }
     }
     override func cancelOperation(_ sender: Any?) { if onTop { onEscape?() } }
-    /// 0.8.1: while in front, ⌘ , opens Settings (the cards go back first, so the window is not hidden).
+    /// While in front: ⌘ , opens Settings (0.8.1), ⌘ N a new shortcut (0.8.2).
+    /// The cards go back first, so the window is not hidden behind them.
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
-        if onTop, event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command,
-           event.charactersIgnoringModifiers == "," {
-            onEscape?()
-            DispatchQueue.main.async { AppDelegate.shared.openPage("settings") }
-            return true
+        if onTop, event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command {
+            switch event.charactersIgnoringModifiers?.lowercased() {
+            case ",":
+                onEscape?()
+                DispatchQueue.main.async { AppDelegate.shared.openPage("settings") }
+                return true
+            case "n":
+                onEscape?()
+                DispatchQueue.main.async { AppDelegate.shared.openEditor(shortcut: nil, appName: "") }
+                return true
+            default: break
+            }
         }
         return super.performKeyEquivalent(with: event)
     }
