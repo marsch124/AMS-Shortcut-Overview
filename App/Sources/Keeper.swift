@@ -19,7 +19,10 @@ enum KeeperJob {
     static var openedByKeeper: Bool { CommandLine.arguments.contains(Keeper.argument) }
     static var plain: Bool { CommandLine.arguments.contains(Keeper.plainArgument) }
     /// A copy in a build folder never becomes the one the Mac opens at login.
-    static var inApplications: Bool { Bundle.main.bundlePath.contains("/Applications/") }
+    static var inApplications: Bool {
+        let path = Bundle.main.bundlePath
+        return path.hasPrefix("/Applications/") || path.hasPrefix(NSHomeDirectory() + "/Applications/")
+    }
 
     /// Where the app remembers that "Open at login" is wanted, apart from the Mac's own login list.
     static let wantedKey = "wantsOpenAtLogin"
@@ -51,7 +54,17 @@ enum KeeperJob {
         task.standardOutput = pipe
         task.standardError = FileHandle.nullDevice
         do { try task.run() } catch { return (-1, "") }
-        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        // Never wait for ever: a launchctl that hangs is stopped after 5 seconds, so the app still starts.
+        var data = Data()
+        let done = DispatchSemaphore(value: 0)
+        DispatchQueue.global().async {
+            data = pipe.fileHandleForReading.readDataToEndOfFile()
+            done.signal()
+        }
+        if done.wait(timeout: .now() + 5) == .timedOut {
+            task.terminate()
+            return (-1, "")
+        }
         task.waitUntilExit()
         return (task.terminationStatus, String(data: data, encoding: .utf8) ?? "")
     }

@@ -73,7 +73,7 @@ final class DesktopController {
         let model = AppModel.shared
         panel.appearance = model.look == "day" ? NSAppearance(named: .aqua)
             : model.look == "night" ? NSAppearance(named: .darkAqua) : nil
-        guard model.showCards || onTop, !model.visibleGroups.isEmpty, let screen = NSScreen.main else {
+        guard model.showCards || onTop, !model.visibleGroups.isEmpty, let screen = NSScreen.screens.first else {
             panel.orderOut(nil); return
         }
         let area = screen.visibleFrame
@@ -232,7 +232,7 @@ struct AppCard: View {
                 row(s, colours: c)
             }
             if shown.count > rows.count {
-                Text("+\(shown.count - rows.count) more").font(.caption2).foregroundStyle(c.mark)
+                Text("\(shown.count - rows.count) more").font(.caption2).foregroundStyle(c.mark)
             }
         }
         .padding(.horizontal, 10).padding(.vertical, 8)
@@ -261,7 +261,8 @@ struct AppCard: View {
             .help(recheck ? "Still know it? Tick to stop the rechecks. It stays in your list." : "Tick when you know it")
             .accessibilityIdentifier("tick-\(s.name)")
 
-            Text(s.name).font(.callout).foregroundStyle(c.text).lineLimit(1)
+            Text(s.name).font(.callout).foregroundStyle(c.text).lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
                 .strikethrough(done, color: c.mark)
             if recheck {
                 Text("Still know it?").font(.caption2.weight(.medium)).foregroundStyle(c.fill)

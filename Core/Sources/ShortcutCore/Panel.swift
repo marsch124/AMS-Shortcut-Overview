@@ -15,10 +15,10 @@ public struct PanelHeading: Codable, Identifiable, Equatable {
     enum CodingKeys: String, CodingKey { case id, name, colour, picks }
     public init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
-        id = (try? c.decodeIfPresent(UUID.self, forKey: .id)) ?? UUID()
-        name = (try? c.decodeIfPresent(String.self, forKey: .name)) ?? ""
-        colour = (try? c.decodeIfPresent(String.self, forKey: .colour)) ?? "amber"
-        picks = (try? c.decodeIfPresent([UUID].self, forKey: .picks)) ?? []
+        id = try c.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
+        name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
+        colour = try c.decodeIfPresent(String.self, forKey: .colour) ?? "amber"
+        picks = try c.decodeIfPresent([UUID].self, forKey: .picks) ?? []
     }
 }
 
@@ -37,10 +37,10 @@ public struct TopPanel: Codable, Equatable {
     enum CodingKeys: String, CodingKey { case headings, left, top, width }
     public init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
-        headings = (try? c.decodeIfPresent([PanelHeading].self, forKey: .headings)) ?? []
-        left = (try? c.decodeIfPresent(Double.self, forKey: .left)) ?? nil
-        top = (try? c.decodeIfPresent(Double.self, forKey: .top)) ?? nil
-        width = (try? c.decodeIfPresent(Double.self, forKey: .width)) ?? nil
+        headings = try c.decodeIfPresent([PanelHeading].self, forKey: .headings) ?? []
+        left = try c.decodeIfPresent(Double.self, forKey: .left)
+        top = try c.decodeIfPresent(Double.self, forKey: .top)
+        width = try c.decodeIfPresent(Double.self, forKey: .width)
     }
 }
 
@@ -80,9 +80,7 @@ public enum PanelRules {
     }
 
     /// The next heading colour: the first one no heading uses yet.
-    public static func nextColour(used: [String]) -> String {
-        colours.first { !used.contains($0) } ?? colours[used.count % colours.count]
-    }
+    public static func nextColour(used: [String]) -> String { Rules.nextColour(in: colours, used: used) }
 
     /// The colour after this one, for a click on the heading's dot.
     public static func colour(after c: String) -> String {
@@ -100,13 +98,15 @@ public enum PanelRules {
     /// Where the panel goes on a screen whose free area is `area` (top-left origin).
     /// Nothing saved: centred at the top. Saved: kept, but always fully on the screen.
     public static func frame(_ p: TopPanel, columns: Int, height: Double, area: PanelBox) -> PanelBox {
+        func finite(_ v: Double?) -> Double? { v.flatMap { $0.isFinite ? $0 : nil } }
+        let aw = max(0, finite(area.width) ?? 0), ah = max(0, finite(area.height) ?? 0)
         let natural = max(minWidth, Double(max(1, columns)) * columnWidth + 16)
-        let w = min(max(minWidth, p.width ?? natural), area.width)
-        let h = min(height, area.height)
-        let x = p.left ?? (area.width - w) / 2
-        let y = p.top ?? 6
-        return PanelBox(x: area.x + min(max(0, x), area.width - w),
-                        y: area.y + min(max(0, y), area.height - h),
+        let w = min(max(minWidth, finite(p.width) ?? natural), aw)
+        let h = min(max(0, finite(height) ?? 0), ah)
+        let x = finite(p.left) ?? (aw - w) / 2
+        let y = finite(p.top) ?? 6
+        return PanelBox(x: (finite(area.x) ?? 0) + min(max(0, x), aw - w),
+                        y: (finite(area.y) ?? 0) + min(max(0, y), ah - h),
                         width: w, height: h)
     }
 }

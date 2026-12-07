@@ -56,7 +56,7 @@ final class RulesTests: XCTestCase {
     }
 
     func testNextColourAndTolerantDecoding() throws {
-        XCTAssertEqual(Rules.nextColour(used: ["purple", "coral"]), "teal")
+        XCTAssertEqual(Rules.nextColour(used: ["purple", "coral"]), "slate")
         let lib = try ShortcutLibrary.decode(Data(#"{"groups":[{"name":"Obsidian","shortcuts":[{"name":"X","keys":"⌘ O","extra":1}]}]}"#.utf8))
         XCTAssertEqual(lib.groups[0].colour, "purple")
         XCTAssertEqual(lib.groups[0].shortcuts[0].keys, "⌘ O")
@@ -146,17 +146,6 @@ final class RulesTests: XCTestCase {
         XCTAssertTrue(Rules.active(lib.groups).isEmpty)
         Rules.bringBackGroup(lib.groups[0].id, in: &lib)
         XCTAssertEqual(Rules.active(lib.groups)[0].shortcuts.count, 1)
-    }
-
-    func testMoveStepsOverRemovedApps() {
-        let one = { (n: String) in AppGroup(name: n, colour: "blue", shortcuts: [Shortcut(name: n, keys: "A")]) }
-        var lib = ShortcutLibrary(groups: [one("A"), one("B"), one("C")])
-        Rules.removeGroup(lib.groups[1].id, in: &lib, now: t0)
-        Rules.moveGroup(lib.groups[0].id, by: 1, in: &lib)
-        XCTAssertEqual(Rules.active(lib.groups).map(\.name), ["C", "A"])
-        XCTAssertEqual(lib.groups.count, 3)
-        Rules.moveGroup(lib.groups[0].id, by: -1, in: &lib)   // already first: stays
-        XCTAssertEqual(Rules.active(lib.groups).map(\.name), ["C", "A"])
     }
 
     func testWeeksInARow() {

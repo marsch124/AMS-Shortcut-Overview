@@ -12,7 +12,8 @@ struct AMSShortcutOverviewApp: App {
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     static private(set) var shared: AppDelegate!
-    let model = AppModel.shared
+    /// Made on first use, so a second copy that is about to quit never opens (or rewrites) the list.
+    lazy var model = AppModel.shared
     var desktop: DesktopController?
     var topPanel: TopPanelController?
     private var statusItem: NSStatusItem!
@@ -191,7 +192,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// Never let the window run off the right (or any) edge of the screen.
     private func keepOnScreen(_ w: NSWindow) {
         w.layoutIfNeeded()
-        guard let area = (w.screen ?? NSScreen.main)?.visibleFrame else { return }
+        guard let area = (w.screen ?? NSScreen.screens.first)?.visibleFrame else { return }
         var f = w.frame
         f.size.width = min(f.width, area.width)
         f.size.height = min(f.height, area.height)
@@ -227,6 +228,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func handleURL(_ event: NSAppleEventDescriptor, reply: NSAppleEventDescriptor) {
         guard let s = event.paramDescriptor(forKeyword: keyDirectObject)?.stringValue,
               let host = URL(string: s)?.host else { return }
+        // Links that change a switch, the look or write files are for checks only: they work on a test
+        // list, never in the normal app (any web page or app can call a link).
+        // (quizOn/quizOff stay open: his Alfred keywords "keysquiz"/"keysquizoff" use them.)
+        let checksOnly: Set<String> = ["export", "bringin", "dailyOn", "dailyOff",
+                                       "day", "night", "system", "snapshot"]
+        if checksOnly.contains(host), AppModel.testFolder == nil { return }
         switch host {
         case "settings": openManage()
         case "ontop": desktop?.toggleOnTop()   // also the Alfred keyword "keys"

@@ -16,11 +16,14 @@ struct ManageView: View {
             }
             if let notice = model.restoreNotice {
                 HStack(alignment: .top) {
-                    Text(notice).font(.callout).foregroundStyle(CardColours.accent("amber"))
+                    Image(systemName: "exclamationmark.triangle").foregroundStyle(.secondary)
+                    Text(notice).font(.callout).foregroundStyle(.primary)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer()
                     Button("OK") { model.restoreNotice = nil }
                 }
+                .padding(8)
+                .background(RoundedRectangle(cornerRadius: 8).fill(Color.secondary.opacity(0.12)))
                 .accessibilityIdentifier("restoreNotice")
             }
             pages
@@ -98,7 +101,7 @@ struct ShortcutsPage: View {
     private func statusText(_ s: Shortcut) -> String {
         switch model.status(s) {
         case .learning: return ""
-        case .recheck: return "Recheck"
+        case .recheck: return "Still know it?"
         case .learned: return "Learned"
         }
     }
@@ -111,17 +114,11 @@ struct GroupHeader: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            Button {
-                let names = CardColours.names
-                let i = names.firstIndex(of: group.colour) ?? -1
-                model.setColour(names[(i + 1) % names.count], group: group.id)
-            } label: {
-                Circle().fill(CardColours.accent(group.colour)).frame(width: 12, height: 12)
-            }
-            .buttonStyle(.plain)
-            .help("Click to try the next colour")
+            Circle().fill(CardColours.accent(group.colour)).frame(width: 12, height: 12)
             Text(group.name).font(.headline).foregroundStyle(CardColours.accent(group.colour))
             Spacer()
+            ColourMenu(colour: group.colour, names: CardColours.names) { model.setColour($0, group: group.id) }
+                .accessibilityIdentifier("colourMenu-\(group.name)")
             Toggle("Quiz me", isOn: Binding(get: { !group.noQuiz }, set: { model.setQuiz($0, group: group.id) }))
                 .toggleStyle(.checkbox)
                 .disabled(!model.quiz)
@@ -175,7 +172,7 @@ struct CardBoard: View {
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 7).padding(.vertical, 5)
-        .frame(width: 134)
+        .frame(maxWidth: 164)
         .background(RoundedRectangle(cornerRadius: 6).fill(c.fill))
         .overlay(RoundedRectangle(cornerRadius: 6)
             .stroke(CardColours.accent(g.colour), lineWidth: target == g.id ? 2 : 0))
@@ -220,7 +217,7 @@ struct LearnedPage: View {
                     ForEach(0..<min(model.weekStreak, 12), id: \.self) { _ in
                         Image(nsImage: Mark.learned.menuImage())
                     }
-                    if model.weekStreak > 12 { Text("+\(model.weekStreak - 12)").font(.caption) }
+                    if model.weekStreak > 12 { Text("and \(model.weekStreak - 12) more").font(.caption) }
                     Text("\(model.weekStreak) weeks in a row").font(.caption).padding(.leading, 4)
                 }
                 .foregroundStyle(CardColours.accent("green"))
@@ -339,6 +336,7 @@ struct LookPage: View {
                         .labelStyle(.titleAndIcon)
                 }
                     .buttonStyle(.borderedProminent)
+                    .tint(CardColours.button("purple"))
                     .accessibilityIdentifier("showOnTopButton")
             } label: {
                 Text("Cards in front of all windows: ⌃ ⌥ K")
@@ -536,16 +534,14 @@ struct TopPanelPage: View {
                         .accessibilityIdentifier("pickShortcut-\(h.name)")
                     } header: {
                         HStack(spacing: 6) {
-                            Button { h.colour = PanelRules.colour(after: h.colour) } label: {
-                                Circle().fill(CardColours.accent(h.colour)).frame(width: 12, height: 12)
-                            }
-                            .buttonStyle(.plain)
-                            .help("Click for the next colour")
+                            Circle().fill(CardColours.accent(h.colour)).frame(width: 12, height: 12)
                             TextField("Heading", text: $h.name)
                                 .textFieldStyle(.plain).font(.headline)
                                 .foregroundStyle(CardColours.accent(h.colour))
                                 .accessibilityIdentifier("headingName")
                             Spacer()
+                            ColourMenu(colour: h.colour, names: PanelRules.colours) { h.colour = $0 }
+                                .accessibilityIdentifier("colourMenu-heading")
                             Button("Remove heading") { draft.removeAll { $0.id == h.id } }
                                 .buttonStyle(.borderless)
                                 .help("Takes the heading off the panel. The shortcuts stay on their cards.")
@@ -589,5 +585,26 @@ struct TopPanelPage: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .onAppear { if !loaded { draft = model.panel.headings; loaded = true } }
+    }
+}
+
+/// Pick a colour by name (0.9; before, a click on the dot jumped to the next colour).
+struct ColourMenu: View {
+    let colour: String
+    let names: [String]
+    let pick: (String) -> Void
+
+    var body: some View {
+        Menu("Colour") {
+            ForEach(names, id: \.self) { name in
+                Button { pick(name) } label: {
+                    if name == colour { Label(name.capitalized, systemImage: "checkmark") } else { Text(name.capitalized) }
+                }
+            }
+        }
+        .menuStyle(.borderlessButton)
+        .font(.callout)
+        .fixedSize()
+        .help("Choose the colour by name")
     }
 }

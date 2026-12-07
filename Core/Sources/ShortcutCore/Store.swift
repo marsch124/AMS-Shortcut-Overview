@@ -21,9 +21,56 @@ public struct LibraryStore {
         public let source: Source
         /// A list file that could not be used and was put aside, never overwritten.
         public let setAside: URL?
+        /// The list file was written by a newer version of the app: it is left untouched and never overwritten.
+        public let newerVersion: Bool
+        /// Fingerprint of the list file as read (nil when the list did not come from the file).
+        public let fingerprint: String?
+        public init(library: ShortcutLibrary?, source: Source, setAside: URL?,
+                    newerVersion: Bool = false, fingerprint: String? = nil) {
+            self.library = library; self.source = source; self.setAside = setAside
+            self.newerVersion = newerVersion; self.fingerprint = fingerprint
+        }
     }
 
-    public enum SaveError: Error, Equatable { case emptyOverGoodList }
+    public struct SaveResult: Equatable {
+        /// Fingerprint of the list file just written.
+        public let fingerprint: String
+        /// Set when the file on disk had been changed by something else: a copy of those bytes.
+        public let changedOutside: URL?
+        public init(fingerprint: String, changedOutside: URL? = nil) {
+            self.fingerprint = fingerprint; self.changedOutside = changedOutside
+        }
+    }
+
+    public struct ReplaceResult: Equatable {
+        public let before: URL
+        public let save: SaveResult
+    }
+
+    public enum SaveError: Error, Equatable {
+        case emptyOverGoodList
+        /// The list file on disk is from a newer app version; nothing is written.
+        case newerVersionOnDisk
+        /// The safety copy could not be written; the list file was not touched.
+        case safetyCopyFailed
+    }
+
+    /// FNV-1a over the bytes, as 16 hex digits.
+    public static func fingerprint(of data: Data) -> String {
+        var h: UInt64 = 0xcbf29ce484222325
+        for b in data { h ^= UInt64(b); h = h &* 0x100000001b3 }
+        return String(format: "%016llx", h)
+    }
+
+    /// Fingerprint of the list file's bytes; nil when there is no file.
+    public func fingerprint() -> String? {
+        (try? Data(contentsOf: file)).map(Self.fingerprint(of:))
+    }
+
+    /// The "version" a JSON list file states, even when the rest cannot be decoded.
+    static func diskVersion(_ data: Data) -> Int? {
+        ((try? JSONSerialization.jsonObject(with: data)) as? [String: Any])?["version"] as? Int
+    }
 
     private var fm: FileManager { .default }
 
@@ -44,7 +91,14 @@ public struct LibraryStore {
 
     public func load(now: Date = Date()) -> Loaded {
         try? fm.createDirectory(at: folder, withIntermediateDirectories: true)
-        if let lib = Self.good(file) { return Loaded(library: lib, source: .file, setAside: nil) }
+        if let data = try? Data(contentsOf: file), let v = Self.diskVersion(data), v > ShortcutLibrary.currentVersion {
+            let lib = try? ShortcutLibrary.decode(data)
+            return Loaded(library: lib, source: lib == nil ? .nothing : .file, setAside: nil,
+                          newerVersion: true, fingerprint: Self.fingerprint(of: data))
+        }
+        if let data = try? Data(contentsOf: file), let lib = try? ShortcutLibrary.decode(data), !lib.groups.isEmpty {
+            return Loaded(library: lib, source: .file, setAside: nil, fingerprint: Self.fingerprint(of: data))
+        }
         var aside: URL?
         if fm.fileExists(atPath: file.path) {
             let to = folder.appendingPathComponent("shortcuts-unreadable-\(Int(now.timeIntervalSince1970)).json")
@@ -61,12 +115,25 @@ public struct LibraryStore {
     }
 
     /// Writes the list. Before that, a good list file is copied to the safety copy and,
-    /// once per day, to a dated copy. An empty list never replaces a good one.
-    public func save(_ lib: ShortcutLibrary, now: Date = Date(), calendar: Calendar = .current) throws {
+    /// once per day, to a dated copy. An empty list never replaces a good one; a list file from a
+    /// newer app version is never overwritten. When `lastKnown` is given and the file on disk is not
+    /// what that fingerprint describes, the file's bytes are first kept in "shortcuts-changed-outside-…".
+    @discardableResult
+    public func save(_ lib: ShortcutLibrary, lastKnown: String? = nil,
+                     now: Date = Date(), calendar: Calendar = .current) throws -> SaveResult {
         try fm.createDirectory(at: folder, withIntermediateDirectories: true)
         let data = try lib.encoded()
-        if Self.good(file) != nil {
-            if lib.groups.isEmpty { throw SaveError.emptyOverGoodList }
+        let onDisk = try? Data(contentsOf: file)
+        if let d = onDisk, let v = Self.diskVersion(d), v > ShortcutLibrary.currentVersion {
+            throw SaveError.newerVersionOnDisk
+        }
+        let goodOnDisk = Self.good(file) != nil
+        if goodOnDisk && lib.groups.isEmpty { throw SaveError.emptyOverGoodList }
+        var outside: URL?
+        if let known = lastKnown, let d = onDisk, Self.fingerprint(of: d) != known {
+            outside = try keepOutsideChange(d, now: now)
+        }
+        if goodOnDisk {
             try? fm.createDirectory(at: copies, withIntermediateDirectories: true)
             let today = copies.appendingPathComponent(Self.copyName(now, calendar: calendar))
             if !fm.fileExists(atPath: today.path) {
@@ -75,10 +142,42 @@ public struct LibraryStore {
                     try? fm.removeItem(at: copies.appendingPathComponent(old))
                 }
             }
-            try? fm.removeItem(at: backup)
-            try? fm.copyItem(at: file, to: backup)
+            try writeSafetyCopy()
         }
         try data.write(to: file, options: .atomic)
+        return SaveResult(fingerprint: Self.fingerprint(of: data), changedOutside: outside)
+    }
+
+    /// The safety copy is made as a temporary file first and swapped in, so there is always one.
+    private func writeSafetyCopy() throws {
+        let tmp = folder.appendingPathComponent("shortcuts-safety-copy.tmp")
+        var isDir: ObjCBool = false
+        if fm.fileExists(atPath: backup.path, isDirectory: &isDir), isDir.boolValue { throw SaveError.safetyCopyFailed }
+        do {
+            try? fm.removeItem(at: tmp)
+            try fm.copyItem(at: file, to: tmp)
+            if fm.fileExists(atPath: backup.path) {
+                _ = try fm.replaceItemAt(backup, withItemAt: tmp)
+            } else {
+                try fm.moveItem(at: tmp, to: backup)
+            }
+        } catch {
+            try? fm.removeItem(at: tmp)
+            throw SaveError.safetyCopyFailed
+        }
+    }
+
+    /// Keeps the bytes someone else wrote in the list file: "shortcuts-changed-outside-<seconds>.json",
+    /// never overwriting an older one. Not a Safety copies name, so clearing and recovery never touch it.
+    private func keepOutsideChange(_ data: Data, now: Date) throws -> URL {
+        let base = "shortcuts-changed-outside-\(Int(now.timeIntervalSince1970))"
+        var url = folder.appendingPathComponent(base + ".json")
+        var n = 2
+        while fm.fileExists(atPath: url.path) {
+            url = folder.appendingPathComponent("\(base)-\(n).json"); n += 1
+        }
+        try data.write(to: url, options: .withoutOverwriting)
+        return url
     }
 
     /// "shortcuts-2026-11-16.json"
@@ -123,14 +222,23 @@ public struct LibraryStore {
     /// Replaces the list. First the current list is written as its own "before" file in
     /// "Safety copies"; if that fails, nothing is replaced. Returns the "before" file.
     @discardableResult
-    public func replace(with new: ShortcutLibrary, current: ShortcutLibrary,
+    public func replace(with new: ShortcutLibrary, current: ShortcutLibrary, lastKnown: String? = nil,
                         now: Date = Date(), calendar: Calendar = .current) throws -> URL {
+        try replaceDetailed(with: new, current: current, lastKnown: lastKnown, now: now, calendar: calendar).before
+    }
+
+    /// Same as `replace`, and also tells what the save did (new fingerprint, outside-change copy).
+    public func replaceDetailed(with new: ShortcutLibrary, current: ShortcutLibrary, lastKnown: String? = nil,
+                                now: Date = Date(), calendar: Calendar = .current) throws -> ReplaceResult {
         if new.groups.isEmpty { throw ImportError.notAList }
+        if let d = try? Data(contentsOf: file), let v = Self.diskVersion(d), v > ShortcutLibrary.currentVersion {
+            throw SaveError.newerVersionOnDisk
+        }
         try fm.createDirectory(at: copies, withIntermediateDirectories: true)
         let before = copies.appendingPathComponent(Self.beforeName(now, calendar: calendar))
         try current.encoded().write(to: before, options: .atomic)
-        try save(new, now: now, calendar: calendar)
-        return before
+        let r = try save(new, lastKnown: lastKnown, now: now, calendar: calendar)
+        return ReplaceResult(before: before, save: r)
     }
 
     /// The dated copies beyond the newest 30.

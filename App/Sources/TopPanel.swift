@@ -29,7 +29,7 @@ final class TopPanelController {
         refresh()
     }
 
-    private var area: NSRect { (NSScreen.main ?? NSScreen.screens.first)?.visibleFrame ?? .zero }
+    private var area: NSRect { NSScreen.screens.first?.visibleFrame ?? .zero }
 
     /// Puts the panel where it was saved (or centred at the top), fully on the screen.
     func refresh() {
@@ -187,13 +187,15 @@ struct TopPanelView: View {
         let c = CardColours.of(h.colour, dark: scheme == .dark)
         let lines = model.panelLines(h)
         return VStack(alignment: .leading, spacing: 3) {
-            Text(h.name).font(.headline).foregroundStyle(c.title).lineLimit(1)
+            Text(h.name).font(.headline).foregroundStyle(c.title).lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
             if lines.isEmpty {
                 Text("Nothing picked yet. Design picks shortcuts.").font(.caption).foregroundStyle(c.mark)
             }
             ForEach(lines) { line in
                 HStack(spacing: 6) {
-                    Text(line.shortcut.name).font(.callout).foregroundStyle(c.text).lineLimit(1)
+                    Text(line.shortcut.name).font(.callout).foregroundStyle(c.text).lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 4)
                     KeyCaps(keys: line.shortcut.keys, fill: c.key, text: c.keyText)
                 }

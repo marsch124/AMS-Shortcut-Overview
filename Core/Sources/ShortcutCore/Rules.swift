@@ -6,7 +6,7 @@ public enum Rules {
     /// A learned shortcut comes back once after this many days.
     public static let recheckAfterDays = 14
     /// Colours handed out to new apps, in this order.
-    public static let colours = ["purple", "coral", "teal", "blue", "pink", "amber", "green"]
+    public static let colours = ["purple", "coral", "slate", "blue", "pink", "amber", "green"]
 
     public static func status(_ s: Shortcut, now: Date, calendar: Calendar = .current) -> ShortcutStatus {
         guard let learned = s.learnedAt else { return .learning }
@@ -58,8 +58,11 @@ public enum Rules {
     public static func bringBack(_ s: inout Shortcut) { s.learnedAt = nil; s.recheckDone = false }
 
     /// The first colour no app uses yet; when all are used, start again.
-    public static func nextColour(used: [String]) -> String {
-        colours.first { !used.contains($0) } ?? colours[used.count % colours.count]
+    public static func nextColour(used: [String]) -> String { nextColour(in: colours, used: used) }
+
+    /// The one shared rule: first colour of `list` not in `used`; when all are used, start again.
+    static func nextColour(in list: [String], used: [String]) -> String {
+        list.first { !used.contains($0) } ?? list[used.count % list.count]
     }
 
     /// How many shortcuts were first ticked as learned in the current calendar week.
@@ -178,13 +181,6 @@ public enum Rules {
             for i in lib.groups[g].shortcuts.indices { lib.groups[g].shortcuts[i].removedAt = nil }
         }
         if used.contains(lib.groups[g].colour) { lib.groups[g].colour = nextColour(used: used) }
-    }
-
-    /// Move left / right among the apps on the list; removed apps in between are stepped over.
-    public static func moveGroup(_ id: UUID, by step: Int, in lib: inout ShortcutLibrary) {
-        let shown = lib.groups.indices.filter { isOnList(lib.groups[$0]) }
-        guard let p = shown.firstIndex(where: { lib.groups[$0].id == id }), shown.indices.contains(p + step) else { return }
-        lib.groups.swapAt(shown[p], shown[p + step])
     }
 
     /// Drag and drop: the card `id` takes the place of the card `target`, which (with the cards

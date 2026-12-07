@@ -62,9 +62,12 @@ final class AppModel: ObservableObject {
 
     init() {
         load()
-        addFinderAndXcodeOnce()
-        addAlfredOnce()
-        addOwnAppCardsOnce()
+        if !newerList {
+            addFinderAndXcodeOnce()
+            addAlfredOnce()
+            addOwnAppCardsOnce()
+            tealBecomesSlate()
+        }
         timer = Timer.scheduledTimer(withTimeInterval: 3600, repeats: true) { [weak self] _ in
             Task { @MainActor in
                 self?.now = Date()
@@ -79,9 +82,30 @@ final class AppModel: ObservableObject {
 
     // MARK: Load and save
 
+    /// 0.9: what the list file looked like when the app last read or wrote it. A different file at the
+    /// next save means it was changed from outside; that version is then kept, never silently overwritten.
+    private var lastKnown: String?
+    /// 0.9: the list comes from a newer version of the app. It is shown, and never changed.
+    private(set) var newerList = false
+    static let newerListWords = "This list comes from a newer version of the app. Update the app to change it. Nothing is saved until then."
+
+    /// 0.9: a card that still carries the old colour name "teal" becomes slate (no teal, his rule).
+    private func tealBecomesSlate() {
+        guard library.groups.contains(where: { $0.colour == "teal" }) else { return }
+        change { lib in
+            for g in lib.groups.indices where lib.groups[g].colour == "teal" { lib.groups[g].colour = "slate" }
+        }
+    }
+
     func load() {
         let loaded = store.load()
         library = loaded.library ?? Self.starter()
+        lastKnown = loaded.fingerprint
+        if loaded.newerVersion {
+            newerList = true
+            saveProblem = Self.newerListWords
+            return
+        }
         switch loaded.source {
         case .file: break
         case .safetyCopy:
@@ -166,12 +190,24 @@ final class AppModel: ObservableObject {
     }
 
     private func save() {
+        if newerList { saveProblem = Self.newerListWords; return }
         do {
-            try store.save(library)
+            let result = try store.save(library, lastKnown: lastKnown)
+            lastKnown = result.fingerprint
             saveProblem = nil
+            if let kept = result.changedOutside { noteOutsideChange(kept) }
+        } catch LibraryStore.SaveError.newerVersionOnDisk {
+            newerList = true
+            saveProblem = Self.newerListWords
+        } catch LibraryStore.SaveError.safetyCopyFailed {
+            saveProblem = "Could not save your list (the safety copy could not be written, so your list was left as it is). The app tries again every hour and with your next change."
         } catch {
             saveProblem = "Could not save your list (\(error.localizedDescription)). The app tries again every hour and with your next change."
         }
+    }
+
+    private func noteOutsideChange(_ kept: URL) {
+        restoreNotice = "Your list file was changed from outside the app while it was running. That version is kept as \"\(kept.lastPathComponent)\" next to your list. Your list in the app is unchanged."
     }
 
     // MARK: Export
@@ -258,7 +294,11 @@ final class AppModel: ObservableObject {
         guard let pending = pendingImport else { return }
         pendingImport = nil
         do {
-            let before = try store.replace(with: pending.library, current: library)
+            if newerList { saveProblem = Self.newerListWords; return }
+            let done = try store.replaceDetailed(with: pending.library, current: library, lastKnown: lastKnown)
+            let before = done.before
+            lastKnown = done.save.fingerprint
+            if let kept = done.save.changedOutside { noteOutsideChange(kept) }
             library = pending.library
             now = Date()
             saveProblem = nil
