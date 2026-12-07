@@ -36,6 +36,11 @@ enum Guide {
     ]
 
     static let releases: [Release] = [
+        Release(version: "0.9.3 (24)", date: "7 Dec 2026", items: [
+            "Look, your ask: \"Remove\" is now a real button you can see. Before, it was a small pale grey word at the right of each card's name on the Shortcuts page, easy to miss. Now it is a button with a frame and dark letters. It still asks first, and the card still goes to the Removed page, where you can bring it back.",
+            "The same on the Martin's Top Panel page: \"Remove\" beside a pick and \"Remove heading\" are now framed buttons too (before, plain words).",
+            "Nothing else changed: your cards, your panel and what you learned are as before.",
+        ]),
         Release(version: "0.9.2 (23)", date: "7 Dec 2026", items: [
             "Look, your ask: the yellow box around the pen on Martin's Top Panel is gone. Before, a yellow square sat around the pen. Now the pen sits in its thin outline only, and a soft shade shows while the pointer is over it.",
             "Fixed, your report: the corner in the bottom right of Martin's Top Panel now really makes the panel wider or narrower. Before, dragging it did nothing. Now the area you can grab is bigger, and the pointer turns into a left-right arrow over it.",

@@ -124,7 +124,8 @@ struct GroupHeader: View {
                 .disabled(!model.quiz)
                 .help(model.quiz ? "Untick to always show this card's keys" : "Quiz me is off for all cards (Settings)")
                 .accessibilityIdentifier("quizApp-\(group.name)")
-            Button("Remove") { askRemove = true }.buttonStyle(.borderless)
+            Button("Remove") { askRemove = true }.buttonStyle(.bordered).controlSize(.small)
+                .help("Moves this card to the Removed page. You can bring it back from there.")
                 .accessibilityIdentifier("removeApp-\(group.name)")
         }
         .font(.caption)
@@ -515,8 +516,7 @@ struct TopPanelPage: View {
                                 let c = CardColours.of(h.colour, dark: false)
                                 KeyCaps(keys: line.shortcut.keys, fill: c.fill, text: c.title)
                                 Button("Remove") { h.picks.removeAll { $0 == line.shortcut.id } }
-                                    .buttonStyle(.borderless)
-                                    .foregroundStyle(CardColours.accent(h.colour))
+                                    .buttonStyle(.bordered).controlSize(.small)
                                     .help("Takes it off the panel only. It stays on its card.")
                             }
                         }
@@ -543,7 +543,7 @@ struct TopPanelPage: View {
                             ColourMenu(colour: h.colour, names: PanelRules.colours) { h.colour = $0 }
                                 .accessibilityIdentifier("colourMenu-heading")
                             Button("Remove heading") { draft.removeAll { $0.id == h.id } }
-                                .buttonStyle(.borderless)
+                                .buttonStyle(.bordered).controlSize(.small)
                                 .help("Takes the heading off the panel. The shortcuts stay on their cards.")
                         }
                     }

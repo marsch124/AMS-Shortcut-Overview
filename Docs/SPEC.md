@@ -211,3 +211,5 @@ Two kinds. Open links, which work in the normal app: `amsshortcuts://ontop` (tog
 - Colour menu: on the Shortcuts page (per app) and on the Martin's Top Panel page (per heading) the dot opens a small menu named "Colour" listing the colours by name; before, a click jumped to the next colour. Replaces "tap = next colour" in the sections above.
 - "Show now" in Settings uses the page's own colour. The "Design" button no longer sits on top of the strip text and the main window cannot open partly off the screen (both in a quiet fix after 0.8.2).
 - Guide: "Signs in this app" now lists every sign (panel corner slanted lines, "Design", "N more", "Still know it?", "Learned", grey notice box, red save line); Martin's Top Panel part has "Put the panel back at the top"; editor part has the "Pick" menu; ready-made apps says 9.
+
+- 0.9.3: every "Remove" on the Shortcuts page (per card) and on the Martin's Top Panel page (per pick, "Remove heading") is a `.bordered` small button, no longer a borderless grey word (his report: not visible).
