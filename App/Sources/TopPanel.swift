@@ -139,20 +139,10 @@ struct TopPanelView: View {
     /// The strip at the top: drag it to move the panel; Design opens the Top panel page.
     private func strip(_ c: CardColours) -> some View {
         HStack(spacing: 6) {
-            Spacer()
             Text("≡").font(.headline).foregroundStyle(c.mark)
             Text("Drag here to move · click a shortcut to change it").font(.caption2).foregroundStyle(c.mark)
-            Spacer()
-        }
-        .frame(height: 18)
-        .contentShape(Rectangle())
-        .gesture(DragGesture(minimumDistance: 2, coordinateSpace: .global)
-            .onChanged { _ in
-                if !state.dragging { state.controller?.beginDrag() }
-                state.controller?.moveDrag()
-            }
-            .onEnded { _ in state.controller?.endDrag() })
-        .overlay(alignment: .trailing) {
+                .lineLimit(1).minimumScaleFactor(0.7)
+            Spacer(minLength: 4)
             Button { AppDelegate.shared.openPage("toppanel") } label: {
                 Text("Design").font(.caption.weight(.medium)).foregroundStyle(c.mark)
                     .padding(.horizontal, 6).padding(.vertical, 1)
@@ -162,6 +152,14 @@ struct TopPanelView: View {
             .help("Name the headings, change their colours and pick shortcuts")
             .accessibilityIdentifier("topPanelDesign")
         }
+        .frame(height: 18)
+        .contentShape(Rectangle())
+        .gesture(DragGesture(minimumDistance: 2, coordinateSpace: .global)
+            .onChanged { _ in
+                if !state.dragging { state.controller?.beginDrag() }
+                state.controller?.moveDrag()
+            }
+            .onEnded { _ in state.controller?.endDrag() })
         .help("Drag to move the panel anywhere on the screen")
         .accessibilityIdentifier("topPanelStrip")
     }

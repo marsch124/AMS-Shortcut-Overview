@@ -183,8 +183,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             w.center()
             manageWindow = w
         }
+        if let w = manageWindow { keepOnScreen(w) }
         NSApp.activate(ignoringOtherApps: true)
         manageWindow?.makeKeyAndOrderFront(nil)
+    }
+
+    /// Never let the window run off the right (or any) edge of the screen.
+    private func keepOnScreen(_ w: NSWindow) {
+        w.layoutIfNeeded()
+        guard let area = (w.screen ?? NSScreen.main)?.visibleFrame else { return }
+        var f = w.frame
+        f.size.width = min(f.width, area.width)
+        f.size.height = min(f.height, area.height)
+        if f.maxX > area.maxX || f.minX < area.minX || f.maxY > area.maxY || f.minY < area.minY {
+            f.origin.x = area.midX - f.width / 2
+            f.origin.y = area.midY - f.height / 2
+        }
+        w.setFrame(f, display: true)
     }
 
     /// Opens the window on one page: "toppanel", "settings", "shortcuts"…
