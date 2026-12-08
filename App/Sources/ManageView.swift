@@ -438,6 +438,11 @@ struct GuidePage: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
+                if let course = URL(string: "https://claude.ai/artifact/VF5wVFvBAFKW48NZ6M9GS1") {
+                    Link("Course: learn it with a practice screen", destination: course)
+                        .font(.body.weight(.semibold)).foregroundStyle(CardColours.accent("pink"))
+                        .accessibilityIdentifier("guide-course")
+                }
                 ForEach(sections) { s in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(s.title).font(.headline).foregroundStyle(CardColours.accent(s.colour))

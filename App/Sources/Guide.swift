@@ -36,6 +36,10 @@ enum Guide {
     ]
 
     static let releases: [Release] = [
+        Release(version: "0.9.6 (27)", date: "8 Dec 2026", items: [
+            "New: How it works starts with a line that opens this app's course - a practice screen in the browser where you try every part without touching your own data.",
+            "Nothing else changed: your cards, your panel and what you learned are as before.",
+        ]),
         Release(version: "0.9.5 (26)", date: "7 Dec 2026", items: [
             "Fixed, your report: an empty white window called \"AMS Shortcut Overview Settings\" could open, with ⌘ , or with \"Settings…\" in the app's menu while its window was in front. That was a blank window the Mac adds by itself. Now ⌘ , and \"Settings…\" always open the app's own window on its Settings page, the same page as before.",
             "Nothing else changed: your cards, your panel and what you learned are as before.",
