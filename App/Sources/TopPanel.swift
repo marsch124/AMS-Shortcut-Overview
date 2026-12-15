@@ -100,6 +100,9 @@ final class TopPanelController {
         AppModel.shared.setPanelPlace(left: Double(f.minX - a.minX), top: Double(a.maxY - f.maxY), width: Double(f.width))
     }
 
+    /// The panel's own view (for picture mode).
+    var contentHost: NSView { host }
+
     func snapshot(to url: URL) {
         guard let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { return }
         host.cacheDisplay(in: host.bounds, to: rep)

@@ -115,6 +115,9 @@ final class DesktopController {
         refresh()
     }
 
+    /// The cards' own view (for picture mode).
+    var contentHost: NSView { host }
+
     /// Writes a picture of the cards for checks.
     func snapshot(to url: URL) {
         guard let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { return }

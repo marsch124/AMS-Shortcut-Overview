@@ -1,10 +1,5 @@
 import Foundation
 
-struct GuideSection: Identifiable {
-    let id = UUID(); let title: String; let colour: String; let body: String
-    /// A picture of the real screen, day and night ("<name>-day.png" / "<name>-night.png" in the app).
-    var picture: String? = nil
-}
 struct Release: Identifiable { let id = UUID(); let version: String; let date: String; let items: [String] }
 
 enum Guide {
@@ -14,28 +9,218 @@ enum Guide {
         return "\(v) (\(b))"
     }
 
+    // 0.9.7: every part is a picture of the real screen (invented list) and a few short lines. Details are in Docs/SPEC.md.
+    static func L(_ text: String) -> GuideLine { GuideLine(n: nil, text: text) }
+    static func N(_ n: Int, _ text: String) -> GuideLine { GuideLine(n: n, text: text) }
+
     static let howItWorks: [GuideSection] = [
-        GuideSection(title: "What this app is for", colour: "purple", body: "AMS Shortcut Overview helps you learn keyboard shortcuts. It puts one colour card per app on your desktop, along the bottom of the screen (in a second row above if they do not fit), behind all your windows. Each card lists the shortcuts you are still learning. You see them every time you look at the desktop, so they stick. It works on the Mac only, has no Dock icon, and nothing leaves your Mac."),
-        GuideSection(title: "The cards on the desktop", colour: "coral", body: "Every app has its own card in its own colour: the app's name at the top, then one row per shortcut. On the left of each row is a small circle, in the middle what the shortcut does, and on the right the keys to press, drawn as little keys. ⌘ is Command, ⌥ is Option, ⌃ is Control and ⇧ is Shift.\n\nA card shows up to 6 shortcuts. If there are more, it says \"2 more\" at the bottom; they take turns, and the next ones move up as you learn the first. A long name goes onto a second line. The number of rows can be changed in Settings. The top right of a card says how many of that app's shortcuts you have learned.\n\nA new installation starts with 5 cards: Obsidian, Raycast, Fusion, Finder and Xcode, each with 8 shortcuts. You can add more ready-made apps or remove cards at any time (see \"Ready-made apps\").\n\nIf the cards do not fit in one row, the extra ones go into a second row above the first (and a third, if needed). The first cards stay where they are on the bottom row; the newest apps go on top. Each card is 260 points wide, so 6 fit in a row on a 16-inch MacBook Pro; a smaller screen fits fewer. The number changes by itself when you connect or remove a screen.\n\nThe cards sit at desktop level: windows always cover them. To see them, move your windows aside or show the desktop (for example by clicking the wallpaper, or with a spread of thumb and three fingers on the trackpad).", picture: "cards"),
-        GuideSection(title: "Seeing the cards", colour: "purple", body: "The cards live on the desktop, behind your windows. Two ways to see them:\n1. Press ⌃ ⌥ K in any app: the cards and Martin's Top Panel come in front of all windows, at the same place.\n2. In Alfred, type \"keys\" and press Return (with the AMS Shortcut Overview workflow).\nThey go back behind your windows with Escape, ⌃ ⌥ K again, or a click anywhere else.\nWhile in front, ticks and the + work as usual.\n⌘ , while they are in front sends them back and opens Settings; ⌘ N opens a new shortcut.\nArrange them right there: drag a card by its heading (≡ and the name) onto another card and it takes that card's place.\nThe Mac's own way also works: fn F11, or a click on the wallpaper, moves all windows aside.", picture: "cards"),
-        GuideSection(title: "Martin's Top Panel", colour: "blue", body: "A second panel sits at the top of the screen, in the middle at first.\nIt lies on the desktop like the cards and comes in front with the same key, ⌃ ⌥ K.\nIts columns have headings you name yourself, each with its own colour.\nUnder a heading you pick single shortcuts from any card.\nOne column can mix keys from Alfred, Dictation and PARAGON.\nThe panel shows each name with its keys; the keys are always shown, there is no quiz.\n\nMove it: drag the thin strip with ≡ at the top of the panel anywhere on the screen.\nMake it wider or narrower: drag the slanted lines in the bottom right corner (the pointer turns into a left-right arrow); the height follows the content.\nThe place and the width are remembered.\nWith two screens, the panel and the cards stay on your main screen, the one with the menu bar.\nLost the panel? Press \"Put the panel back at the top\" on the Martin's Top Panel page: it goes back to the top middle.\nLong names wrap onto a second line.\n\nChange it: click the pen at the top right of the panel, or open the \"Martin's Top Panel\" page in the window.\nAdd a heading, rename it, or pick its colour from the small \"Colour\" menu, which lists the colours by name.\nPick shortcuts from the menu, which lists every shortcut by app.\nRemove a pick: it only leaves the panel and stays on its card.\nRemove a heading: its picks leave the panel, the shortcuts stay on their cards.\nCancel keeps everything as it was; Save puts your changes on the panel.\n\nShow or hide it with the switch \"Show Martin's Top Panel\" in Settings, or the line \"Martin's Top Panel\" in the menu bar menu.\nIt stays off until you add your first heading.\nThe link amsshortcuts://toppanel opens the page."),
-        GuideSection(title: "Alfred", colour: "pink", body: "Alfred has its own ready-made card: 8 shortcuts, checked against Alfred's own pages and your Alfred settings.\nThe workflow \"AMS Shortcut Overview\" adds five Alfred keywords:\n• keys: cards in front of all windows\n• keysadd: add a shortcut\n• keyssettings: this window\n• keysquiz / keysquizoff: Quiz me on or off\nRaycast keeps its card; remove it on the Shortcuts page if you like (nothing is deleted)."),
-        GuideSection(title: "Signs in this app", colour: "green", body: "• Empty circle: still learning; click it when you know the shortcut.\n• Tick in the circle, row crossed out: just learned, the row leaves the card.\n• \"Still know it?\": a learned shortcut came back once, two weeks later, to check; tick it if you still know it.\n• \"Today\": the card shows today's pick.\n• \"?\" keys: Quiz me is on for this card; point at the row or click to see the keys.\n• \"2 more\" under a card: more shortcuts are on this card than fit; they take turns.\n• + at the top of a card: add a shortcut for this app.\n• Two cards, the front one with a key (menu and the \"Show now\" button): show the cards in front of all windows (⌃ ⌥ K).\n• A screen with a card along its bottom (menu and Settings): the cards on the desktop.\n• A key with a plus (menu): add a shortcut.\n• Two sliders (menu): the window with your shortcuts and settings.\n• A sun (menu and Settings): Today's shortcuts.\n• A question mark in a circle (menu and Settings): Quiz me.\n• A trophy (menu and the Learned page): what you learned this week.\n• A row of trophies (Learned page): one per week in a row that you learned something; \"and 3 more\" at its end means more weeks than fit.\n• \"Learned\" (Shortcuts page): you have learned this shortcut; it is hidden from its card.\n• ≡ in a card's heading (on the desktop and on the Shortcuts page): drag the card by its heading onto another card to put it there.\n• Four tiny bars (menu): what you learned in each of the last 4 weeks, this week on the right; a dot is a week with nothing.\n• Three lines ≡ in a strip at the top of Martin's Top Panel: drag the panel by it.\n• Slanted lines in the bottom right corner of Martin's Top Panel: drag to make the panel wider or narrower.\n• A pen at the top right of Martin's Top Panel: opens the Martin's Top Panel page, where you change the panel.\n• Coloured dot next to an app's name or a heading: its colour; click it to open the \"Colour\" menu and pick one by name.\n• An i in a circle (menu and Settings): the version.\n• The power sign (menu): quit the app.\n• A red triangle (menu): your list could not be saved.\n• \"N learned\": how many of this app's shortcuts you have learned.\n• Grey box with a warning mark: a notice, for example that your list was put back from a safety copy, or kept an outside change. It tells you something happened; nothing is wrong with the colours.\n• Red line \"Could not save your list\": your list could not be saved."),
-        GuideSection(title: "Ticking a shortcut off", colour: "slate", body: "When you know a shortcut, click its circle. A tick appears, the row is crossed out, and after a moment it disappears from the card. You can also right-click a row and choose \"I know it\".\n\nTwo weeks later the shortcut comes back once, at the top of its card, with a small \"Still know it?\" label (before 0.7 it said \"Recheck\"). If you still know it, tick it again: it leaves the card and there are no more rechecks. If you have forgotten it, right-click it and choose \"Still learning\": it stays on the card as before.\n\nTicking never deletes a shortcut. It is only hidden from the card. It stays in your list: you see it on the Shortcuts page and on the Learned page, and \"Bring back\" puts it on its card again at any time. Nothing is ever deleted. \"Remove\" (in the shortcut's window, or for a whole app) only moves things to the Removed page (see \"Removed — nothing is ever deleted\").\n\nWhen every shortcut of an app is learned, its card is hidden from the desktop. The app and its shortcuts stay in your list."),
-        GuideSection(title: "Removed — nothing is ever deleted", colour: "coral", body: "Nothing is ever deleted. \"Remove\" only hides: it moves a shortcut, or a whole app with its card, to the Removed page in the window.\n\n• In the shortcut's window, the button is called \"Remove\". Next to an app's name on the Shortcuts page there is a \"Remove\" button too. It asks first: \"Remove Finder from the desktop?\" with the note \"The card and its 8 shortcuts move to the Removed page. Bring them back from there any time.\"\n• The Removed page starts with the line \"Nothing is ever deleted. Bring back what you want to see again.\" Removed apps are listed with their shortcuts and one button, \"Bring back app\". Single removed shortcuts are listed under their app's name, each with \"Bring back\".\n• Something you bring back returns exactly as it was: learned or not, the same recheck date, the same colour. If another app took that colour meanwhile, it gets the next free one.\n• If nothing is removed, the page says \"Nothing removed\".\n• \"Add ready-made app\": if you removed a ready-made app earlier, choosing it there brings your own one back as it was, instead of adding a second copy. Typing a removed app's name when you add a shortcut also brings that app's card back.\n\nEverything you remove can be brought back."),
-        GuideSection(title: "Learned this week", colour: "green", body: "A small count shows how many shortcuts you have learned this week, and how many weeks in a row you learned something, so you can see your progress.\n\n• In the menu of the key icon in the menu bar, a grey line (you cannot click it) says \"Learned this week: 3\" (for example). From 2 weeks in a row it says \"Learned this week: 3 · 2 weeks in a row\". It sits just above the Version line.\n• Right under it, a second grey line shows the last 4 weeks at a glance: four tiny bars and four figures, oldest week first and this week last, for example \"Last 4 weeks: 1 · 0 · 3 · 2, this week last\". A week with nothing learned shows a dot instead of a bar.\n• At the top of the Learned page in the window, a line says \"This week: 3 learned · 12 learned in all\"; from 2 weeks in a row a row of trophies under it shows one trophy per week and \"2 weeks in a row\". The second number is everything that is on the Learned page right now.\n\nWeeks in a row: the app counts how many weeks in a row you learned at least one shortcut. A week is Monday to Sunday. The current week does not break the run while it still has no tick: the run only ends when a full week passes with nothing learned.\n\nWhat counts: a shortcut counts for the week in which you first ticked it as learned. The week starts on Monday (the Swedish calendar) and the count starts again at 0 on the next Monday. It does not matter what happened afterwards: if you tick it again at the recheck, it still counts for its first week. If you press \"Bring back\" (or \"Still learning\"), the learned date is cleared and the shortcut no longer counts.")
-,
-        GuideSection(title: "Adding and changing shortcuts", colour: "blue", body: "Three ways to add one:\n1. Click the small + at the top right of a card: the new shortcut goes to that app.\n2. Click the key icon in the menu bar and choose \"Add shortcut…\".\n3. In the window, press \"Add shortcut\" at the bottom of the Shortcuts page.\n\nFill in the app, what the shortcut does, and the keys. For the app, type its name, or press the \"Pick\" menu next to it and choose one of your apps. Type the keys, or press the ⌘ ⌥ ⌃ ⇧ buttons to add a symbol, then type the letter. \"Looks like\" shows how it will look on the card. Save, or Cancel (Escape also cancels).\n\nType a new app name and the app gets a new card with the next free colour. To change or remove a shortcut, right-click it on its card and choose \"Change…\", or press \"Change\" next to it on the Shortcuts page. The Remove button is in the same window. It only moves the shortcut to the Removed page."),
-        GuideSection(title: "Ready-made apps", colour: "blue", body: "The app carries ready-made lists of 8 checked shortcuts each for 9 apps: Obsidian (purple), Raycast (coral), Fusion (slate), Finder (blue), Xcode (amber), Safari (green), Mail (pink), Notes (amber) and Alfred (pink, since 0.7). All were checked against the makers' own pages; Mail and Notes against Apple's own pages.\n\nWhat is on your desktop:\n• A new installation starts with Obsidian, Raycast, Fusion, Finder and Xcode (5 cards, 40 shortcuts). Safari, Mail and Notes are not added by themselves.\n• If you already used an earlier version, Finder and Xcode were added once, the first time version 0.3 started, and only if no app of that name was on your list yet.\n\nAdd one yourself: on the Shortcuts page press \"Add ready-made app\" at the bottom. A menu lists the ready-made apps that are not on your list yet. Pick one and its card appears with its 8 shortcuts, in its own colour, or in the next free colour if that colour is already taken by another app. When all 9 are on your list, the button is greyed out.\n\nIf you removed a ready-made app earlier, choosing it there brings your own one back exactly as it was (what you learned, the recheck dates, your own shortcuts) instead of adding a second copy.\n\nRemove an app: on the Shortcuts page, each app's heading has a \"Remove\" button. It asks first: \"Remove Finder from the desktop?\" with the note \"The card and its 8 shortcuts move to the Removed page. Bring them back from there any time.\" Nothing is ever deleted: the app moves to the Removed page, with everything you learned, and \"Bring back app\" there puts it on the desktop again."),
-        GuideSection(title: "The window", colour: "pink", body: "Click the key icon in the menu bar and choose \"Shortcuts and settings…\". The window has seven pages:\n• Shortcuts: every shortcut of every app, with its state (empty = still learning, \"Still know it?\", Learned). At the top, a small board shows your cards in the same rows as on your desktop: drag a card (≡) onto another to put it in that card's place. Click the coloured dot next to an app's name to open the small \"Colour\" menu, which lists the 7 colours by name; pick one. \"Remove\" moves the app and its shortcuts to the Removed page after asking. At the bottom are the buttons \"Add shortcut\" and \"Add ready-made app\" (see \"Ready-made apps\").\n• Martin's Top Panel (0.8): design the panel at the top of the screen, with Cancel and Save (see \"Martin's Top Panel\").\n• Learned: a line at the top says \"This week: N learned · M learned in all\" ; from 2 weeks in a row a row of trophies under it, one per week, with \"W weeks in a row\"; below it, everything you have learned, with the date of its recheck, or \"Learned, no more rechecks\". \"Bring back\" puts a shortcut back on its card.\n• Removed: everything you removed, with \"Bring back\" and \"Bring back app\". Nothing is ever deleted.\n• Settings: show or hide the cards, show or hide Martin's Top Panel, shortcuts per card (3 to 12), the two learning switches \"Today's shortcuts\" and \"Quiz me\" (both off until you switch them on), open at login, where your list is kept (with \"Show in Finder\"), \"A copy to keep anywhere\" (with \"Export my list…\"), \"Bring an exported list back\" (with \"Bring a list back in…\", and \"Undo\" after a bring-in; both are explained in \"Your list is safe\"), and the version.\n• How it works: this guide.\n• What's new: every version, newest first.\n\n⌘ , opens the window on the Settings page, also from the app's own menu (\"Settings…\").\n\nThe menu of the keyboard key icon in the menu bar has the same two switches. \"Today's shortcuts\" and \"Quiz me\" each show a tick when they are on, next to \"Show cards on the desktop\". Just above the Version line the menu also has a grey line, \"Learned this week: N\" (with \"· W weeks in a row\" from 2 weeks), that you cannot click. Right under it, a second grey line shows the last 4 weeks with four tiny bars and figures (\"Last 4 weeks: 1 · 0 · 3 · 2, this week last\"). If your list could not be saved, a red line \"Could not save your list\" also shows there. Switch them on or off in the menu or in Settings: both places always show the same state, and the cards change straight away."),
-        GuideSection(title: "Finding the menu bar icon", colour: "slate", body: "The app's icon is a small keyboard key in the menu bar at the top right. It has its own place there, between AMS Mic Check and AMS Deck Mate, on the side that AMS Tidy Bar always shows, so it stays visible next to the clock even on a full bar with the camera notch. To move it, hold the ⌘ key and drag it sideways; the app remembers the new place. If you drag it to the left of Tidy Bar's thin line, Tidy Bar hides it in the drawer."),
-        GuideSection(title: "Today's shortcuts", colour: "green", body: "Normally a card shows your shortcuts in the order of your list, so the same ones are always on top. With \"Today's shortcuts\" on, each card shows a fresh pick every day instead.\n\nHow it works:\n• Once a day the order of an app's shortcuts is shuffled. It stays the same all day, and a new order appears after midnight. The app checks the clock every hour and when your Mac wakes up, so the new pick is there when you sit down, even if the Mac slept through midnight.\n• Rechecks still come first, with their \"Still know it?\" label, before today's pick.\n• The card shows as many shortcuts as \"Shortcuts per card\" says (3 to 12).\n• When you tick one off, the next of today's pick moves up to fill the place.\n• While the switch is on, the card's header says \"Today\" next to the app's name, so you know you are looking at the day's pick.\n\nThe shuffle is the same for the same day, so closing and opening the app does not change the pick. Only the next day does. Nothing about your list changes: the order on the Shortcuts page stays as you made it, and switching \"Today's shortcuts\" off brings the list order back at once.\n\nSwitch it on in Settings (\"Today's shortcuts\") or in the menu bar icon's menu. It is off by default."),
-        GuideSection(title: "Quiz me", colour: "amber", body: "\"Quiz me\" turns the cards into a small test. With it on, the keys on the cards are hidden: each key shows as a blank key cap with a \"?\" on it. You still see how many keys the shortcut takes, but not which ones.\n\nTry to remember the keys first, then look:\n• Point at a row with the mouse, and the real keys appear. Move the mouse away and they hide again.\n• Or click the hidden keys: the real keys stay shown until you click them again. Handy if you want to look in peace.\n\nYou can still tick a shortcut off, right-click it and change it as usual: only the keys are hidden. A good way to use it: say the keys out loud (or press them) before you point at the row, then check.\n\n\"Quiz me\" works together with \"Today's shortcuts\": switch both on and every day you get a new pick to quiz yourself on. Switch it on in Settings (\"Quiz me\") or in the menu bar icon's menu. It is off by default.\n\nQuiz me for single cards (0.7.3): on the Shortcuts page, untick \"Quiz me\" next to an app and its card always shows its keys, while the others stay a quiz. Or right-click a row on the card: \"Show the keys on this card\" / \"Quiz me on this card\"."),
-        GuideSection(title: "When the Mac starts", colour: "slate", body: "With \"Open at login\" on (Settings), the app opens by itself every time you log in to your Mac. This is now more careful than before: the Mac's own login list can fail without saying so. It happened to another app of this family. So this app now keeps a second, separate start order with the Mac. It is called the keeper.\n\n• The keeper opens the app at every login, even when the Mac's own login list fails.\n• The keeper also opens the app again, within a second or so (the Mac may wait up to 10 seconds), if the app ever stops unexpectedly. Your desktop cards come back by themselves.\n• If you quit the app yourself (\"Quit\" in the menu), it stays closed until you open it or until the next login.\n• If you open the app by hand while \"Open at login\" is on, it hands itself over to the keeper: it closes and comes back about a second later, so it is always protected. The cards may blink once.\n• Only one copy runs. If two start in the same moment, the one that started first stays and the later one closes.\n• Switching \"Open at login\" off removes the keeper too. At every start the app checks that the keeper is in place and puts it back if it is missing.\n\nIn System Settings, General, Login Items & Extensions, AMS Shortcut Overview now shows in two places: under \"Open at Login\" and in the list \"Allow in the Background\". Leave both on. The first time, the Mac may show a note \"AMS Shortcut Overview added items that can run in the background\". That is the keeper."),
-        GuideSection(title: "Your list is safe", colour: "amber", body: "Your shortcuts are kept in a file on this Mac (Settings, \"Show in Finder\"). The app protects it in several ways.\n\n• Safety copy: before every change the app keeps a copy of the previous list next to it.\n• One copy per day: in a folder \"Safety copies\" next to your list, the app keeps one dated copy per day, the list as it was before that day's first change. File names look like shortcuts-2026-11-16.json. Copies are kept for 30 days; older ones are cleared away.\n• A damaged list: if the list file cannot be read, or reads as \"no apps at all\" (the app only ever hides things, so a real list is never empty), the app puts that file aside (shortcuts-unreadable-….json, never overwritten) and starts from the safety copy. If that is no good, it uses the newest good dated copy. If the file is damaged in only one place, the app does not guess: the whole file is put aside untouched. Before 0.9, one unreadable card was read as an empty card and could be dropped at the next save. The window then shows a grey notice saying where your list was restored from. The app also refuses to save an empty list over a good one.\n• Changed from outside: if another program changes the list file while the app runs, the app no longer overwrites it silently. It first keeps that outside version as its own file in the list's folder, named shortcuts-changed-outside-….json, and a notice says so. These files are never cleared away by the app.\n• A newer list: a list saved by a newer version of the app is never changed by an older one. The app shows it, says \"This list comes from a newer version of the app. Update the app to change it.\", and saves nothing.\n• The safety copy is written in one safe step. If it cannot be written, your list is not changed and the red line shows.\n• If saving fails, a red line \"Could not save your list\" appears at the top of the window and in the menu bar menu. The app tries again every hour and with your next change, and the line goes away when it worked.\n• A copy to keep anywhere: on the Settings page, under \"Your list is kept in\", the row \"A copy to keep anywhere\" has the button \"Export my list…\". It opens the usual Save window, titled \"Export my list\", with a name filled in for you, for example \"AMS Shortcut Overview list 2026-11-16.json\" (today's date). You choose the place: iCloud Drive, Dropbox, a USB stick, anywhere. Cancel closes the window and nothing is written.\n• The file holds everything: every app and every shortcut, what you have learned, the recheck dates, the colours, and the removed ones too.\n• After a save, a grey line under the row says, for example, \"Last export: 16 Nov 2026 at 14:05 · 5 apps and 40 shortcuts\" (with \", plus … on the Removed page\" when there is any; see the bullet on counts below). The line stays after a restart. If the file could not be written, a red line \"Could not export: …\" says why.\n• Exporting changes nothing in your list, and you can do it as often as you like. If you export twice to the same name, the Mac asks before it replaces the file.\n• Bring a list back in: directly under it, the row \"Bring an exported list back\" has the button \"Bring a list back in…\". It opens the usual Open window, titled \"Bring a list back in\". Pick a file you exported earlier. Cancel closes it and nothing changes.\n• The app checks the file first. If it is not a list from this app, holds no apps, or an app in it has no name, a red line says \"This file is not a list from AMS Shortcut Overview. Nothing was changed.\"\n• If the file is good, the app asks \"Replace your list with this one?\" and names the file and both counts, for example \"holds 8 apps and 64 shortcuts. Your list now holds 5 apps and 40 shortcuts\" (counts read as explained below). \"Replace my list\" is the coloured main button (Return); \"Cancel\" is Escape.\n• \"Replace my list\" first saves your list as it is now, in the \"Safety copies\" folder, named like before-bringing-in-2026-11-16-152233.json. If that copy cannot be written, nothing is replaced. Then your list becomes the one from the file, exactly as it was when exported (learned, recheck dates, colours, order, the Removed page), and the cards change at once.\n• It replaces, it does not mix. Shortcuts you added after the export are not in the new list, but they are in the \"before\" copy.\n• A grey line says, for example, \"Brought in 8 apps and 64 shortcuts. Your list from before is kept, press Undo to get it back.\" The button \"Undo\" appears left of \"Bring a list back in…\". It asks its own question, \"Put your earlier list back?\", names no file, and gives both counts, for example \"This is the list you had before the last bring-in: 5 apps and 40 shortcuts. Your list now holds 8 apps and 64 shortcuts.\" (after an Undo it says \"before the last Undo\"). \"Put it back\" is the coloured main button (Return); \"Cancel\" is Escape. Afterwards a grey line says \"Your earlier list is back: 5 apps and 40 shortcuts. The list you had just now is kept, press Undo to return to it.\" If the copy cannot be read, a red line says \"Your earlier list could not be read. Nothing was changed.\" The list you leave is kept as a new \"before\" copy, so Undo can be undone too. It stays after a restart, as long as that file exists.\n• How counts read: a count gives what is on your list, and only when there is any, what is on the Removed page too: \"7 apps and 57 shortcuts, plus 1 app and 8 shortcuts on the Removed page\", or \"8 apps and 62 shortcuts, plus 3 shortcuts on the Removed page\". With nothing removed it is just \"5 apps and 40 shortcuts\". The same words are used in the questions, the \"Brought in\" line and the \"Last export\" line.\n• The before-bringing-in copies stay until you clear them away yourself. The 30-day clearing does not touch them, and the app never uses them by itself.\n\nThe first time it starts, the app fills in 8 shortcuts each for Obsidian, Raycast, Fusion, Finder and Xcode. Nothing is ever deleted: removed apps and shortcuts wait on the Removed page."),
+        GuideSection(title: "What this app is for", colour: "purple", lines: [
+            L("It helps you learn keyboard shortcuts: one colour card for each app."),
+            L("The cards sit on your desktop, behind all your windows."),
+            L("A card lists the shortcuts you are still learning, so you see them every time you look."),
+            L("It lives in the menu bar at the top right and has no Dock icon."),
+            L("It works on the Mac only, and nothing leaves your Mac."),
+        ]),
+        GuideSection(title: "The cards on the desktop", colour: "coral", picture: "cards",
+                     marks: [GuideMark(1, 112, 20), GuideMark(2, 186, 20), GuideMark(3, 277, 20), GuideMark(4, 8, 42),
+                             GuideMark(5, 190, 42), GuideMark(6, 207, 62), GuideMark(7, 70, 138)], lines: [
+            N(1, "The app's name: drag the heading onto another card to put this card there."),
+            N(2, "How many of this app's shortcuts you have learned."),
+            N(3, "The plus adds a shortcut for this app."),
+            N(4, "Click the circle when you know the shortcut."),
+            N(5, "A learned shortcut came back after two weeks: tick it again if you still know it."),
+            N(6, "The keys to press: \u{2318} is Command, \u{2325} Option, \u{2303} Control, \u{21E7} Shift."),
+            N(7, "More shortcuts wait than fit on the card; the next ones move up as you learn."),
+            L("Cards that do not fit in one row go into a second row above."),
+        ]),
+        GuideSection(title: "Seeing the cards", colour: "purple", lines: [
+            L("The cards lie behind your windows; press \u{2303} \u{2325} K in any app to bring them in front."),
+            L("In Alfred, type \"keys\" and press Return."),
+            L("Escape, \u{2303} \u{2325} K again or a click anywhere else sends them back."),
+            L("While they are in front, ticks and the plus work, \u{2318} , opens Settings and \u{2318} N adds a shortcut."),
+            L("You can drag a card by its heading onto another card right there."),
+        ]),
+        GuideSection(title: "Ticking a shortcut off", colour: "slate", lines: [
+            L("Click the circle: a tick appears, the row is crossed out and soon leaves the card."),
+            L("You can also right-click a row and choose \"I know it\"."),
+            L("Two weeks later it comes back once with \"Still know it?\"; tick it again and it is done."),
+            L("If you forgot it, right-click and choose \"Still learning\"."),
+            L("Ticking never deletes anything: the shortcut waits on the Learned page."),
+            L("When every shortcut of an app is learned, its card leaves the desktop."),
+        ]),
+        GuideSection(title: "Martin's Top Panel", colour: "blue", picture: "panel",
+                     marks: [GuideMark(1, 8, 25), GuideMark(2, 98, 51), GuideMark(3, 132, 72), GuideMark(4, 438, 25), GuideMark(5, 436, 137)], lines: [
+            N(1, "Drag this strip to move the panel anywhere on your main screen."),
+            N(2, "A heading you name yourself, with its own colour."),
+            N(3, "Shortcuts you picked from any card; click one to change it."),
+            N(4, "The pen opens the page where you design the panel."),
+            N(5, "Drag the corner to make the panel wider or narrower."),
+            L("It comes in front with the cards, with the same key \u{2303} \u{2325} K, and the keys always show."),
+        ]),
+        GuideSection(title: "Designing the panel", colour: "blue", picture: "panelpage",
+                     marks: [GuideMark(1, 115, 53), GuideMark(2, 473, 53), GuideMark(3, 686, 53), GuideMark(4, 172, 173),
+                             GuideMark(5, 686, 91), GuideMark(6, 120, 472), GuideMark(7, 548, 472)], lines: [
+            N(1, "A heading: click its name to rename it."),
+            N(2, "The Colour menu lists the colours by name."),
+            N(3, "Remove heading takes its picks off the panel; the shortcuts stay on their cards."),
+            N(4, "Pick shortcut lists every shortcut by app."),
+            N(5, "Remove only takes a pick off the panel."),
+            N(6, "Add heading starts a new column."),
+            N(7, "Cancel keeps everything as it was; Save puts your changes on the panel."),
+            L("\"Put the panel back at the top\" brings back a lost panel."),
+        ]),
+        GuideSection(title: "The window", colour: "pink", picture: "window",
+                     marks: [GuideMark(1, 18, 23), GuideMark(2, 150, 107), GuideMark(3, 130, 150), GuideMark(4, 480, 167),
+                             GuideMark(5, 553, 167), GuideMark(6, 620, 167), GuideMark(7, 668, 187)], lines: [
+            N(1, "Seven pages: Shortcuts, Martin's Top Panel, Learned, Removed, Settings, How it works, What's new."),
+            N(2, "The board shows your cards in the rows of your desktop; drag one onto another to swap places."),
+            N(3, "Each app's shortcuts, under its name and colour."),
+            N(4, "Colour changes the app's colour, picked by name."),
+            N(5, "Quiz me per card: untick it and this card always shows its keys."),
+            N(6, "Remove asks first, then moves the app to the Removed page."),
+            N(7, "Change opens the shortcut to edit."),
+            L("Open it from the key icon in the menu bar, or press \u{2318} , for Settings."),
+        ]),
+        GuideSection(title: "Adding and changing shortcuts", colour: "blue", picture: "editor",
+                     marks: [GuideMark(1, 8, 54), GuideMark(2, 8, 86), GuideMark(3, 8, 118), GuideMark(4, 8, 148),
+                             GuideMark(5, 8, 180), GuideMark(6, 302, 180)], lines: [
+            N(1, "The app: type its name or pick one of yours; a new name gets a new card."),
+            N(2, "What the shortcut does, in your words."),
+            N(3, "The keys: type them, or press a symbol button and then the letter."),
+            N(4, "This is how it will look on the card."),
+            N(5, "Remove only moves it to the Removed page."),
+            N(6, "Cancel (or Escape) changes nothing; Save keeps it."),
+            L("Three ways in: the plus on a card, \"Add shortcut\u{2026}\" in the menu, or the button on the Shortcuts page."),
+        ]),
+        GuideSection(title: "Ready-made apps", colour: "blue", picture: "addbar",
+                     marks: [GuideMark(1, 388, 25), GuideMark(2, 702, 25)], lines: [
+            N(1, "Add ready-made app lists the checked apps that are not on your list yet."),
+            N(2, "Add shortcut makes your own."),
+            L("Nine apps come ready-made with 8 checked shortcuts each: Obsidian, Raycast, Fusion, Finder, Xcode, Safari, Mail, Notes and Alfred."),
+            L("A new installation starts with the first five."),
+            L("An app you removed earlier comes back exactly as it was."),
+        ]),
+        GuideSection(title: "Learned this week", colour: "green", picture: "learned",
+                     marks: [GuideMark(1, 254, 50), GuideMark(2, 146, 74), GuideMark(3, 443, 138), GuideMark(4, 686, 138), GuideMark(5, 376, 164)], lines: [
+            N(1, "How many you learned this week, and in all."),
+            N(2, "One trophy for each week in a row that you learned something."),
+            N(3, "The day its one recheck is due."),
+            N(4, "Bring back puts the shortcut on its card again."),
+            N(5, "\"Learned, no more rechecks\" means you ticked it twice."),
+            L("A week runs from Monday to Sunday; the run only ends when a whole week passes with nothing learned."),
+        ]),
+        GuideSection(title: "Removed: nothing is ever deleted", colour: "coral", picture: "removed",
+                     marks: [GuideMark(1, 385, 47), GuideMark(2, 206, 74), GuideMark(3, 560, 74)], lines: [
+            N(1, "Remove only hides; everything you removed waits on this page."),
+            N(2, "A removed app comes with all its shortcuts."),
+            N(3, "Bring back app puts it on the desktop again, as it was."),
+            L("A single removed shortcut is listed under its app, with its own Bring back."),
+        ]),
+        GuideSection(title: "Today's shortcuts", colour: "green", picture: "today",
+                     marks: [GuideMark(1, 146, 20)], lines: [
+            N(1, "\"Today\" on a card means it shows a fresh pick of shortcuts."),
+            L("The pick stays the same all day and changes after midnight."),
+            L("Rechecks still come first."),
+            L("Switch it on in Settings or in the menu; it is off until you do."),
+        ]),
+        GuideSection(title: "Quiz me", colour: "amber", picture: "quiz",
+                     marks: [GuideMark(1, 200, 62)], lines: [
+            N(1, "A blank key with a question mark hides the real key."),
+            L("Point at a row to see the keys, or click them to keep them shown."),
+            L("Say the keys out loud first, then check."),
+            L("It works with Today's shortcuts: a new quiz every day."),
+            L("Untick \"Quiz me\" next to one app on the Shortcuts page to always show that card's keys."),
+        ]),
+        GuideSection(title: "Settings", colour: "pink", picture: "settings",
+                     marks: [GuideMark(1, 606, 40), GuideMark(2, 532, 79), GuideMark(3, 606, 146), GuideMark(4, 606, 199),
+                             GuideMark(5, 606, 245), GuideMark(6, 606, 303), GuideMark(7, 606, 372)], lines: [
+            N(1, "Show or hide the cards on the desktop."),
+            N(2, "Show now brings the cards in front, like \u{2303} \u{2325} K."),
+            N(3, "Show or hide Martin's Top Panel."),
+            N(4, "How many shortcuts a card shows, from 3 to 12."),
+            N(5, "Today's shortcuts on or off."),
+            N(6, "Quiz me on or off."),
+            N(7, "Open at login: the app opens when you log in and again if it ever stops."),
+            L("Lower on the page: where your list is kept, Export my list and Bring a list back in."),
+        ]),
+        GuideSection(title: "Your list is safe", colour: "amber", lines: [
+            L("Before every change the app keeps a copy of the list, and one dated copy a day for 30 days."),
+            L("A damaged list file is put aside untouched and the list starts from a safety copy."),
+            L("A change from outside, or a list from a newer version, is never overwritten."),
+            L("If saving fails, a red line \"Could not save your list\" shows until it works."),
+            L("Export my list (Settings) saves everything to a place you choose."),
+            L("Bring a list back in replaces your list after asking, and Undo puts the earlier one back."),
+        ]),
+        GuideSection(title: "Alfred", colour: "pink", lines: [
+            L("Alfred has its own ready-made card of 8 checked shortcuts."),
+            L("The workflow adds five Alfred keywords: keys, keysadd, keyssettings, keysquiz and keysquizoff."),
+            L("They show the cards, add a shortcut, open the window, and switch Quiz me on or off."),
+        ]),
+        GuideSection(title: "The menu bar icon", colour: "slate", lines: [
+            L("A small keyboard key at the top right, between AMS Mic Check and AMS Deck Mate."),
+            L("Its menu adds a shortcut, opens the window, and switches the cards, the panel, Today and Quiz me."),
+            L("Two grey lines show what you learned this week and in the last 4 weeks."),
+            L("Hold \u{2318} and drag the icon to move it; the app remembers the place."),
+        ]),
+        GuideSection(title: "When the Mac starts", colour: "slate", lines: [
+            L("With \"Open at login\" on, the app opens by itself every time you log in."),
+            L("A second start order, the keeper, opens it again within seconds if it ever stops unexpectedly."),
+            L("If you choose Quit yourself, it stays closed until the next login."),
+            L("Only one copy runs; the one that started first stays."),
+            L("System Settings may list it twice, under Open at Login and Allow in the Background; leave both on."),
+        ]),
+    ]
+
+    /// Every mark and colour that means something, each once.
+    static let signs: [SignGroup] = [
+        SignGroup(title: "On the cards and the panel", signs: [
+            Sign(name: "Empty circle", meaning: "still learning; click it when you know the shortcut."),
+            Sign(name: "Tick in the circle, row crossed out", meaning: "just learned; the row leaves the card."),
+            Sign(name: "\"Still know it?\"", meaning: "a learned shortcut came back once after two weeks; tick it if you still know it."),
+            Sign(name: "\"Today\"", meaning: "the card shows today's pick."),
+            Sign(name: "Blank key with a question mark", meaning: "Quiz me is on for this card; point at the row or click to see the keys."),
+            Sign(name: "\"2 more\"", meaning: "more shortcuts than fit; they take turns."),
+            Sign(name: "\"N learned\"", meaning: "how many of this app's shortcuts you have learned."),
+            Sign(name: "Plus at the top of a card", meaning: "add a shortcut for this app."),
+            Sign(name: "Three lines \u{2261}", meaning: "drag here: a card's heading, or the strip of Martin's Top Panel."),
+            Sign(name: "Slanted lines in the panel's corner", meaning: "drag to make Martin's Top Panel wider or narrower."),
+            Sign(name: "Pen on the panel", meaning: "opens the page where you design Martin's Top Panel."),
+            Sign(name: "Coloured dot", meaning: "the colour of an app or a heading; the \"Colour\" menu next to it changes it by name."),
+        ]),
+        SignGroup(title: "In the menu, Settings and Learned", signs: [
+            Sign(name: "Keyboard key", meaning: "the app itself, in the menu bar."),
+            Sign(name: "Two cards, the front one with a key", meaning: "show the cards in front of all windows (\u{2303} \u{2325} K)."),
+            Sign(name: "Screen with a card along its bottom", meaning: "the cards on the desktop."),
+            Sign(name: "Key with a plus", meaning: "add a shortcut."),
+            Sign(name: "Two sliders", meaning: "the window with your shortcuts and settings."),
+            Sign(name: "Sun", meaning: "Today's shortcuts."),
+            Sign(name: "Question mark in a circle", meaning: "Quiz me."),
+            Sign(name: "Trophy", meaning: "what you learned; a row of trophies is one per week in a row, and \"and 3 more\" means more weeks than fit."),
+            Sign(name: "Four tiny bars", meaning: "what you learned in each of the last 4 weeks, this week on the right; a dot is a week with nothing."),
+            Sign(name: "i in a circle", meaning: "the version."),
+            Sign(name: "Power sign", meaning: "quit the app."),
+            Sign(name: "Red triangle", meaning: "your list could not be saved."),
+        ]),
+        SignGroup(title: "In the window", signs: [
+            Sign(name: "\"Learned\" on the Shortcuts page", meaning: "you have learned this shortcut; it is hidden from its card."),
+            Sign(name: "Grey box with a warning mark", meaning: "a notice, for example that your list was put back from a safety copy; nothing is wrong."),
+            Sign(name: "Red line \"Could not save your list\"", meaning: "your list could not be saved."),
+        ]),
+        SignGroup(title: "In this guide", signs: [
+            Sign(name: "Numbered circle", meaning: "the number of the line that explains that place on the picture.", swatch: .circle),
+            Sign(name: "Small black or white capsule under a picture", meaning: "a click shows the picture bigger.", swatch: .capsule),
+        ]),
     ]
 
     static let releases: [Release] = [
+        Release(version: "0.9.7 (28)", date: "15 Dec 2026", items: [
+            "New look for How it works. Before, it was 16 parts of long paragraphs plus the signs, with 1 small picture (the cards, by day and night). Now it is 18 parts plus \"Signs in this app\": 11 parts show a picture of the real screen, by day and by night, with an invented list (never your own), and each part has 3 to 8 short lines of one sentence.",
+            "Busy pictures have numbered circles (black by day, white by night); each line starts with the same number. The 11 pictures: the cards, Martin's Top Panel, designing the panel, the window, adding a shortcut, ready-made apps, Learned, Removed, Today's shortcuts, Quiz me and Settings.",
+            "New: a click on a picture shows it bigger, in its own window with its circles and lines. Done or Escape closes it. A small capsule \"Click to see it bigger\" under each picture says so.",
+            "Signs in this app: every mark is listed once now (before 28 lines, some twice: the three lines, the trophy, the plus and the colour dot each had two entries; now 29 signs in 4 groups). New in the list: the numbered circle and the capsule. The small dot before a plain line is drawn, so it cannot be mistaken for a sign.",
+            "The detail that left the guide (week counting, the safety rules, export and bring-in questions, the keeper) is in the written specification (Docs/SPEC.md) as before.",
+            "Nothing else changed: your cards, your panel, your shortcuts and what you learned work exactly as before. For checks: the app can draw its own guide pictures from an invented list (only on a test list), and the start word --guide-check proves that every numbered line has its circle. Tests: 47 (before 45).",
+        ]),
         Release(version: "0.9.6 (27)", date: "8 Dec 2026", items: [
             "New: How it works starts with a line that opens this app's course - a practice screen in the browser where you try every part without touching your own data.",
             "Nothing else changed: your cards, your panel and what you learned are as before.",

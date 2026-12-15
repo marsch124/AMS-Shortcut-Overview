@@ -28,14 +28,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var desktop: DesktopController?
     var topPanel: TopPanelController?
     private var statusItem: NSStatusItem!
-    private var manageWindow: NSWindow?
-    private var editorWindow: NSWindow?
+    private(set) var manageWindow: NSWindow?
+    private(set) var editorWindow: NSWindow?
+    /// Picture mode (--snapshots): windows are drawn but never shown on the screen.
+    var pictureMode = false
     private var stopSignal: DispatchSourceSignal?
     private var hotKey: HotKey?
 
     override init() { super.init(); AppDelegate.shared = self }
 
     func applicationDidFinishLaunching(_ note: Notification) {
+        // For checks: proves every part of How it works (pictures day + night, every numbered line has its circle and
+        // the other way round), then quits. Prints "problems: 0" when all is well. Never touches the list or the keeper.
+        if CommandLine.arguments.contains("--guide-check") {
+            var problems = 0
+            for section in Guide.howItWorks {
+                if let name = section.picture {
+                    for dark in [false, true] where GuidePicture.image(name, dark: dark) == nil {
+                        print("missing picture: \(name) \(dark ? "night" : "day")"); problems += 1
+                    }
+                }
+                for issue in GuideCheck.problems(lineNumbers: section.lines.compactMap(\.n), circleNumbers: section.marks.map(\.n)) {
+                    print("\(section.title): \(issue)"); problems += 1
+                }
+            }
+            print("parts: \(Guide.howItWorks.count), with a picture: \(Guide.howItWorks.filter { $0.picture != nil }.count), problems: \(problems)")
+            NSApp.terminate(nil)
+            return
+        }
         // On a test list the app stands apart: no one-copy rule, no keeper.
         if AppModel.testFolder == nil {
             // Only one copy in the menu bar: the one that started first stays. (Before, two copies that started in
@@ -86,6 +106,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             try? SMAppService.mainApp.register()
             UserDefaults.standard.set(true, forKey: KeeperJob.wantedKey)
             KeeperJob.writeFile()
+        }
+        // For checks, on a test list only: draws every screen of the guide with invented values, then quits.
+        // Used by Tools/guide-pictures.py:  --snapshots <folder> [--scale 3] [--prefix quiz-] [--only cards]
+        if AppModel.testFolder != nil, let i = CommandLine.arguments.firstIndex(of: "--snapshots"),
+           i + 1 < CommandLine.arguments.count {
+            pictureMode = true
+            let args = CommandLine.arguments
+            func value(_ name: String) -> String? {
+                guard let j = args.firstIndex(of: name), j + 1 < args.count else { return nil }
+                return args[j + 1]
+            }
+            let folder = URL(fileURLWithPath: args[i + 1], isDirectory: true)
+            let scale = CGFloat(Double(value("--scale") ?? "3") ?? 3)
+            Task { @MainActor in
+                await PictureMode.run(folder: folder, scale: scale, prefix: value("--prefix") ?? "", onlyCards: value("--only") == "cards")
+                NSApp.terminate(nil)
+            }
+            return
         }
         NSAppleEventManager.shared().setEventHandler(self, andSelector: #selector(handleURL(_:reply:)),
                                                      forEventClass: AEEventClass(kInternetEventClass),
@@ -196,7 +234,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             manageWindow = w
         }
         if let w = manageWindow { keepOnScreen(w) }
-        NSApp.activate(ignoringOtherApps: true)
+        if pictureMode { manageWindow?.alphaValue = 0; manageWindow?.ignoresMouseEvents = true }
+        else { NSApp.activate(ignoringOtherApps: true) }
         manageWindow?.makeKeyAndOrderFront(nil)
     }
 
@@ -230,7 +269,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         w.level = .floating
         w.center()
         editorWindow = w
-        NSApp.activate(ignoringOtherApps: true)
+        if pictureMode { w.alphaValue = 0; w.ignoresMouseEvents = true }
+        else { NSApp.activate(ignoringOtherApps: true) }
         w.makeKeyAndOrderFront(nil)
     }
 
