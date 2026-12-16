@@ -14,6 +14,7 @@
   --coral-fill:#FAECE7; --coral-title:#712B13; --coral-text:#4A1B0C; --coral-mark:#993C1D;
   --blue-fill:#E6F1FB; --blue-title:#0C447C; --blue-text:#042C53; --blue-mark:#185FA5;
   --green-fill:#EAF3DE; --green-title:#27500A; --green-text:#173404; --green-mark:#3B6D11;
+  --slate-fill:#EEF0F3; --slate-title:#2F3A48; --slate-text:#1E2630; --slate-mark:#4F5D6E; --amber-btn:#B8860B;
   --key-bg:#FFFFFF;
   --f-display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
   --f-body: "Figtree", -apple-system, "Segoe UI", sans-serif;
@@ -28,6 +29,7 @@
   --coral-fill:#712B13; --coral-title:#F5C4B3; --coral-text:#FAECE7; --coral-mark:#F0997B;
   --blue-fill:#0C447C; --blue-title:#B5D4F4; --blue-text:#E6F1FB; --blue-mark:#85B7EB;
   --green-fill:#27500A; --green-title:#C0DD97; --green-text:#EAF3DE; --green-mark:#97C459;
+  --slate-fill:#2F3A48; --slate-title:#CDD4DD; --slate-text:#EEF0F3; --slate-mark:#A3AFBD; --amber-btn:#B8860B;
   --key-bg: rgba(0,0,0,.28); color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg:#15131F; --panel:#1F1C2C; --fg:#EEEDF5; --muted:#A29EB8; --line:#322E44;
@@ -38,6 +40,7 @@
   --coral-fill:#712B13; --coral-title:#F5C4B3; --coral-text:#FAECE7; --coral-mark:#F0997B;
   --blue-fill:#0C447C; --blue-title:#B5D4F4; --blue-text:#E6F1FB; --blue-mark:#85B7EB;
   --green-fill:#27500A; --green-title:#C0DD97; --green-text:#EAF3DE; --green-mark:#97C459;
+  --slate-fill:#2F3A48; --slate-title:#CDD4DD; --slate-text:#EEF0F3; --slate-mark:#A3AFBD; --amber-btn:#B8860B;
   --key-bg: rgba(0,0,0,.28); color-scheme: dark }
 
 * { box-sizing: border-box }
@@ -110,10 +113,11 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 
 .strip { position: absolute; left: 0; right: 0; bottom: 18px; display: flex; justify-content: center; align-items: flex-end; gap: 10px; z-index: 5 }
 .card { width: 262px; border-radius: 12px; padding: 8px 10px; background: var(--fill); color: var(--text); display: flex; flex-direction: column; gap: 3px }
-.card.purple { --fill: var(--purple-fill); --title: var(--purple-title); --text: var(--purple-text); --mark: var(--purple-mark) }
-.card.coral { --fill: var(--coral-fill); --title: var(--coral-title); --text: var(--coral-text); --mark: var(--coral-mark) }
-.card.blue { --fill: var(--blue-fill); --title: var(--blue-title); --text: var(--blue-text); --mark: var(--blue-mark) }
-.card.green { --fill: var(--green-fill); --title: var(--green-title); --text: var(--green-text); --mark: var(--green-mark) }
+.card.purple, .tp-col.purple, .btile.purple { --fill: var(--purple-fill); --title: var(--purple-title); --text: var(--purple-text); --mark: var(--purple-mark) }
+.card.coral, .tp-col.coral, .btile.coral { --fill: var(--coral-fill); --title: var(--coral-title); --text: var(--coral-text); --mark: var(--coral-mark) }
+.card.blue, .tp-col.blue, .btile.blue { --fill: var(--blue-fill); --title: var(--blue-title); --text: var(--blue-text); --mark: var(--blue-mark) }
+.card.green, .tp-col.green, .btile.green { --fill: var(--green-fill); --title: var(--green-title); --text: var(--green-text); --mark: var(--green-mark) }
+.card.slate, .tp-col.slate, .btile.slate { --fill: var(--slate-fill); --title: var(--slate-title); --text: var(--slate-text); --mark: var(--slate-mark) }
 .card .hd { display: flex; align-items: center; gap: 6px; margin-bottom: 2px }
 .card .hd b { color: var(--title); font-size: 14px }
 .card .hd .today { color: var(--mark); font-size: 10.5px; font-weight: 500 }
@@ -126,7 +130,7 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 .row .tk { width: 16px; height: 16px; border: 0; background: none; padding: 0; cursor: pointer; color: var(--mark); display: grid; place-items: center; flex: none }
 .row .tk svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round }
 .row .nm { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-.row.done .nm { text-decoration: line-through; text-decoration-color: var(--mark) }
+.row.ticked .nm { text-decoration: line-through; text-decoration-color: var(--mark) }
 .row .rc { font-size: 10px; font-weight: 600; background: var(--mark); color: var(--fill); padding: 0 5px; border-radius: 8px }
 .row .keys { margin-left: auto; display: flex; gap: 2px; cursor: default; flex: none }
 .k { font: 500 12px/1 ui-rounded, var(--f-mac); min-width: 18px; padding: 3px 4px; text-align: center; border-radius: 4px; background: var(--key-bg); color: var(--title) }
@@ -185,6 +189,74 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 .editor .looks { display: flex; gap: 2px; --title: var(--blue-title) }
 .editor .looks .k { background: var(--blue-fill) }
 
+/* Added for the 0.9.7 tour */
+.card .hd .gp, .btile .gp, .tp-g { color: var(--title); opacity: .55; font-weight: 700 }
+.strip.front { z-index: 25; filter: drop-shadow(0 10px 22px rgba(0,0,0,.3)) }
+.mi { display: inline-grid; place-items: center; width: 16px; margin-right: 2px; flex: none }
+.mi svg { width: 14px; height: 14px }
+.menu { width: 292px }
+.menu .info { padding: 4px 8px }
+.bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; width: 16px; margin-right: 2px }
+.bars i { display: block; width: 2.5px; background: var(--muted); border-radius: 1px }
+.bars i.z { height: 2.5px !important; border-radius: 50% }
+.i.tr { width: 14px; height: 14px; vertical-align: -2px }
+.tp { position: absolute; top: 34px; left: 50%; transform: translateX(-50%); width: 430px; background: var(--win); border: 1px solid var(--line); border-radius: 11px; box-shadow: var(--shadow); z-index: 6; padding-bottom: 8px }
+.tp.front { z-index: 26 }
+.tp-strip { display: flex; align-items: center; gap: 6px; padding: 5px 8px; font-size: 11px; color: var(--muted); border-bottom: 1px solid var(--line) }
+.tp-strip span:nth-child(2) { flex: 1 }
+.tp-pen { border: 1px solid var(--line); background: none; color: var(--muted); border-radius: 6px; width: 24px; height: 22px; display: grid; place-items: center; cursor: pointer; padding: 0 }
+.tp-pen svg { width: 14px; height: 14px }
+.tp-cols { display: flex; gap: 8px; padding: 8px 8px 0 }
+.tp-col { flex: 1; min-width: 0; background: var(--fill); color: var(--text); border-radius: 9px; padding: 6px 8px }
+.tp-col b { display: block; color: var(--title); margin-bottom: 3px }
+.tp-ln { display: flex; align-items: center; gap: 6px; min-height: 21px; font-size: 12px }
+.tp-ln .keys { margin-left: auto; display: flex; gap: 2px }
+.tp-corner { position: absolute; right: 3px; bottom: 2px; width: 12px; height: 12px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); border-radius: 0 0 6px 0; opacity: .5 }
+.manage { left: 130px; width: 700px; top: 34px; height: 360px }
+.board { background: rgba(127,127,127,.1); border-radius: 8px; padding: 6px 8px; margin: 2px 0 4px }
+.hint { font-size: 11px; color: var(--muted); display: block; padding: 4px 0 }
+.brow { display: flex; gap: 6px }
+.btile { display: inline-flex; gap: 5px; background: var(--fill); color: var(--title); font-weight: 600; border-radius: 6px; padding: 4px 8px; font-size: 12px; min-width: 120px }
+.sm { font: inherit; font-size: 11.5px; padding: 1px 8px; border-radius: 5px; border: 1px solid var(--line); background: var(--win-bar); color: var(--win-fg); cursor: pointer }
+.grp { position: relative }
+.grp .acts { align-items: center; gap: 8px }
+.grp .acts button.sm { color: var(--win-fg) }
+.qz { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--win-fg) }
+.qz.off { opacity: .5 }
+.qz input { margin: 0 }
+.cmenu { position: absolute; top: 28px; right: 90px; background: var(--win); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); padding: 4px; z-index: 8; display: flex; flex-direction: column; min-width: 120px }
+.cmenu button { border: 0; background: none; color: var(--win-fg); font: inherit; font-size: 12.5px; text-align: left; padding: 3px 8px; border-radius: 5px; cursor: pointer }
+.cmenu button:hover { background: #534AB7; color: #fff }
+.pmenu { top: 22px; left: 0; right: auto }
+.cap { color: var(--muted); font-size: 11px; padding: 2px 8px }
+.pbar { display: flex; gap: 8px; align-items: center; padding: 8px 0 2px }
+.pbar .sp { flex: 1 }
+.troph { display: flex; align-items: center; gap: 2px; color: var(--green-mark); font-size: 11.5px; padding-bottom: 4px }
+.troph span { margin-left: 6px }
+.lrow .mbtn { margin-right: 6px }
+.gcourse { color: var(--purple-mark); font-weight: 600; padding: 2px 0 6px }
+.ghead { font-weight: 700; font-size: 13.5px; padding: 6px 0 4px }
+.gpart { display: flex; gap: 16px; align-items: flex-start }
+.gpicwrap { display: flex; flex-direction: column; gap: 5px; align-items: flex-start }
+.gpic { position: relative; width: 250px; height: 92px; background: var(--win-bar); border-radius: 8px; padding: 8px; cursor: zoom-in; overflow: hidden }
+.gpic.big { cursor: default; width: 360px; height: 140px }
+.gcard { position: relative; width: 230px }
+.gc { position: absolute; width: 17px; height: 17px; border-radius: 50%; background: #1E1B2E; color: #fff; font: 700 10.5px/17px var(--f-mac); text-align: center; font-style: normal }
+.gcap { font: inherit; font-size: 10.5px; border: 0; border-radius: 9px; padding: 1px 9px; background: #1E1B2E; color: #fff; cursor: pointer }
+.glines { margin: 0; padding: 0; list-style: none; font-size: 12px; display: flex; flex-direction: column; gap: 5px; flex: 1 }
+.glines li { display: flex; gap: 6px; align-items: flex-start }
+.gn { flex: none; width: 16px; height: 16px; border-radius: 50%; background: #1E1B2E; color: #fff; font: 700 10px/16px var(--f-mac); text-align: center }
+:root[data-theme="dark"] .gc, :root[data-theme="dark"] .gn, :root[data-theme="dark"] .gcap { background: #fff; color: #1E1B2E }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .gc, :root:not([data-theme="light"]) .gn, :root:not([data-theme="light"]) .gcap { background: #fff; color: #1E1B2E } }
+.gbig { position: absolute; inset: 0; background: rgba(0,0,0,.35); display: grid; place-items: center; z-index: 60 }
+.gbox { background: var(--win); border-radius: 12px; box-shadow: var(--shadow); width: 720px; padding: 14px 18px }
+.gtop { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px }
+.gbody { display: flex; gap: 22px; align-items: flex-start }
+.gbody .glines { font-size: 14px; gap: 9px }
+.coach ul.signs { grid-column: 1 / -1; margin: 4px 0 0; padding-left: 18px; columns: 2; column-gap: 28px; font-size: 13.5px }
+.coach ul.signs li { break-inside: avoid; margin-bottom: 3px }
+@media (max-width: 820px) { .coach ul.signs { columns: 1 } }
+
 /* Highlight */
 .target { position: relative; z-index: 2; animation: ring 1.6s ease-in-out infinite; border-radius: 7px }
 @keyframes ring { 0%,100% { box-shadow: 0 0 0 2px #E6B53F, 0 0 0 6px rgba(230,181,63,.35) } 50% { box-shadow: 0 0 0 2px #E6B53F, 0 0 0 11px rgba(230,181,63,0) } }
@@ -230,6 +302,16 @@ const ICON = {
   notebook: 'M6 3.5h11.5c.6 0 1 .4 1 1v15c0 .6-.4 1-1 1H6Z M4.5 7h3 M4.5 12h3 M4.5 17h3 M10 8h5.5 M10 12h5.5',
   map: 'M3.5 6.5 9 4.5l6 2 5.5-2v13l-5.5 2-6-2-5.5 2Z M9 4.5v13 M15 6.5v13',
   trophy: 'M7.5 3.5h9v5a4.5 4.5 0 0 1-9 0Z M7.5 5H4.5v1.5a3 3 0 0 0 3.3 3 M16.5 5h3v1.5a3 3 0 0 1-3.3 3 M12 13v3.5 M9.5 16.5h5l1 4h-7Z',
+  panel: 'M4 5h16v14H4Z M4 9.5h16 M9.5 9.5V19',
+  flag: 'M6 21V4 M6 5h11l-2 3.5 2 3.5H6',
+  pen: 'M4.5 19.5l1-4 10.5-10.5 3 3L8.5 18.5Z M13.5 7.5l3 3',
+  addkey: 'M4 8h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2Z M19 3.5v6 M16 6.5h6',
+  sliders: 'M4 8h16 M4 16h16 M9 5.5v5 M15 13.5v5',
+  cardsfront: 'M8 4.5h12v10H8Z M4 8v11h13 M11.5 8.5h5 M11.5 11.5h5',
+  cardsdesk: 'M3 5h18v11H3Z M7 12h10v3H7Z M9 20h6',
+  quizq: 'M4 12a8 8 0 1 0 16 0a8 8 0 1 0-16 0 M9.5 9.7a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7 M12 16.6v.1',
+  info: 'M4 12a8 8 0 1 0 16 0a8 8 0 1 0-16 0 M12 11v5 M12 8v.1',
+  power: 'M12 4v8 M7 7a7 7 0 1 0 10 0',
 };
 const icon = (n, cls = 'i') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -237,19 +319,42 @@ const keyParts = keys => { const mods = '⌘⌥⌃⇧', out = [];
   for (const t of keys.split(' ').filter(Boolean)) { let r = [...t]; while (r.length > 1 && mods.includes(r[0])) out.push(r.shift()); if (r.length) out.push(r.join('')); }
   return out; };
 
-/* ---------- The pretend app (simulator) ---------- */
+/* ---------- The pretend app (simulator). All names and shortcuts are invented examples. ---------- */
+const LISTS = {
+  Obsidian: [['Quick switcher','⌘ O'],['Command palette','⌘ P'],['Search all files','⌘ ⇧ F'],['New note','⌘ N'],['Toggle reading view','⌘ E'],['Insert link','⌘ K'],['Go back','⌘ ⌥ ←'],['Open settings','⌘ ,']],
+  Raycast: [['Action panel','⌘ K'],['Open settings','⌘ ,'],['Go back','Esc'],['Return to root','⌘ Esc'],['Add to favourites','⌘ F'],['Quick Look','⌘ Y'],['Send to AI Chat','⌘ J'],['Reveal in Finder','⌘ ⇧ O']],
+  Finder: [['New Finder window','⌘ N'],['New folder','⌘ ⇧ N'],['Go to folder','⌘ ⇧ G'],['Quick Look','⌘ Y'],['Get info','⌘ I'],['Duplicate','⌘ D'],['Move to Bin','⌘ ⌫'],['Show or hide hidden files','⌘ ⇧ .']],
+  Safari: [['New tab','⌘ T'],['Close tab','⌘ W'],['Reopen closed tab','⌘ ⇧ T'],['Go to address bar','⌘ L'],['Find on page','⌘ F'],['Reader view','⌘ ⇧ R'],['Next tab','⌃ ⇥'],['Show tab overview','⌘ ⇧ \\']],
+};
+const COLOURS = { Obsidian: 'purple', Raycast: 'coral', Finder: 'blue', Safari: 'green' };
+const COLOUR_NAMES = ['purple', 'coral', 'slate', 'blue', 'pink', 'amber', 'green'];
+const READY = ['Obsidian', 'Raycast', 'Fusion', 'Finder', 'Xcode', 'Safari', 'Mail', 'Notes', 'Alfred'];
+const mkCard = n => ({ name: n, colour: COLOURS[n] || 'coral', learned: 0, noQuiz: false, rows: LISTS[n].map(([n, k]) => ({ n, k })) });
 const START = () => ({
-  cover: true, menu: false, quiz: false, daily: false, manage: false, tab: 'shortcuts', drop: false, confirm: null,
-  editor: null, revealed: new Set(), pointing: null, toast: '', week: 0,
-  cards: [
-    { name: 'Obsidian', colour: 'purple', learned: 0, rows: [['Quick switcher','⌘ O'],['Command palette','⌘ P'],['Search all files','⌘ ⇧ F'],['New note','⌘ N'],['Toggle reading view','⌘ E'],['Insert link','⌘ K'],['Go back','⌘ ⌥ ←'],['Open settings','⌘ ,']] },
-    { name: 'Raycast', colour: 'coral', learned: 0, rows: [['Action panel','⌘ K'],['Open settings','⌘ ,'],['Go back','Esc'],['Return to root','⌘ Esc'],['Add to favourites','⌘ F'],['Quick Look','⌘ Y'],['Send to AI Chat','⌘ J'],['Reveal in Finder','⌘ ⇧ O']] },
-    { name: 'Finder', colour: 'blue', learned: 0, rows: [['New Finder window','⌘ N'],['New folder','⌘ ⇧ N'],['Go to folder','⌘ ⇧ G'],['Quick Look','⌘ Y'],['Get info','⌘ I'],['Duplicate','⌘ D'],['Move to Bin','⌘ ⌫'],['Show or hide hidden files','⌘ ⇧ .']] },
-  ].map(c => ({ ...c, rows: c.rows.map(([n, k]) => ({ n, k })) })),
+  cover: true, menu: false, front: false, quiz: false, daily: false, manage: false, tab: 'shortcuts', drop: false, confirm: null,
+  editor: null, revealed: new Set(), pointing: null, toast: '', week: 0, streak: 0, prev: [0, 2, 0],
+  panelOn: false, headings: [], draft: [], pickOpen: false, colourFor: null, big: false,
+  cards: ['Obsidian', 'Raycast', 'Finder'].map(mkCard),
   learnedList: [],
 });
 let S = START();
 const PER_CARD = 6;
+
+/* Every step starts from a full scene, so Back and the chapter list always land on the right screen. */
+function scene(o = {}) {
+  S = START();
+  S.cover = !!o.cover;
+  for (const k of ['menu', 'front', 'quiz', 'daily', 'manage', 'tab', 'drop', 'confirm', 'editor', 'panelOn', 'streak', 'prev', 'week', 'draft', 'headings', 'big']) if (k in o) S[k] = o[k];
+  if (o.cards) S.cards = o.cards.map(mkCard);
+  (o.learned || []).forEach(id => tickNow(id, !!o.good));
+  if (o.week !== undefined) S.week = o.week;
+  if (o.fn) o.fn();
+}
+const withRecheck = () => { const c = S.cards[0]; c.rows = c.rows.filter(r => r.n !== 'Quick switcher'); c.rows.unshift({ n: 'Quick switcher', k: '⌘ O', recheck: true }); c.learned = 1; };
+const HEADINGS = () => [
+  { name: 'Writing', colour: 'purple', picks: ['Obsidian|Quick switcher', 'Obsidian|New note'] },
+  { name: 'Everyday', colour: 'green', picks: ['Finder|Quick Look', 'Raycast|Action panel'] },
+];
 
 function cardRows(c) {
   const rc = c.rows.filter(r => r.recheck), rest = c.rows.filter(r => !r.recheck);
@@ -258,32 +363,47 @@ function cardRows(c) {
 }
 const tickSvg = done => `<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.6"/>${done ? '<path d="M5 8.3 7.1 10.4 11 5.8"/>' : ''}</svg>`;
 const caps = (keys, hidden) => keyParts(keys).map(p => `<span class="k">${hidden ? '?' : esc(p)}</span>`).join('');
+const mi = n => `<span class="mi">${icon(n)}</span>`;
+const lineOf = id => { const f = findRow(id); return f && f.r ? f : null; };
+const trophies = n => Array.from({ length: n }, () => icon('trophy', 'i tr')).join('');
 
 function renderStage() {
   const st = document.getElementById('stage');
   const cards = S.cards.filter(c => c.rows.length).map(c => {
     const all = cardRows(c), rows = all.slice(0, PER_CARD);
     return `<div class="card ${c.colour}" data-t="card-${c.name}">
-      <div class="hd"><b>${c.name}</b>${S.daily ? '<span class="today" data-t="today">Today</span>' : ''}
+      <div class="hd" data-t="hd-${c.name}"><span class="gp">≡</span><b>${c.name}</b>${S.daily ? '<span class="today" data-t="today">Today</span>' : ''}
         ${c.learned ? `<span class="lrn">${c.learned} learned</span>` : ''}
         <button class="plus" data-act="plus" data-card="${c.name}" data-t="plus-${c.name}" aria-label="Add a shortcut for ${c.name}"><svg viewBox="0 0 12 12"><path d="M6 1.5v9 M1.5 6h9"/></svg></button></div>
-      ${rows.map(r => { const id = c.name + '|' + r.n; const hidden = S.quiz && S.pointing !== id && !S.revealed.has(id);
-        return `<div class="row ${r.done ? 'done' : ''} ${r.leaving ? 'leaving' : ''}" data-row="${esc(id)}" data-t="row-${esc(r.n)}">
+      ${rows.map(r => { const id = c.name + '|' + r.n; const hidden = S.quiz && !c.noQuiz && S.pointing !== id && !S.revealed.has(id);
+        return `<div class="row ${r.done ? 'ticked' : ''} ${r.leaving ? 'leaving' : ''}" data-row="${esc(id)}" data-t="row-${esc(r.n)}">
           <button class="tk" data-act="tick" data-id="${esc(id)}" data-t="tick-${esc(r.n)}" aria-label="Tick ${esc(r.n)}">${tickSvg(r.done)}</button>
-          <span class="nm">${esc(r.n)}</span>${r.recheck ? '<span class="rc">Recheck</span>' : ''}
+          <span class="nm">${esc(r.n)}</span>${r.recheck ? '<span class="rc">Still know it?</span>' : ''}
           <span class="keys" data-act="keys" data-id="${esc(id)}" data-t="keys-${esc(r.n)}">${caps(r.k, hidden)}</span></div>`; }).join('')}
-      ${all.length > rows.length ? `<span class="more">+${all.length - rows.length} more</span>` : ''}</div>`;
+      ${all.length > rows.length ? `<span class="more">${all.length - rows.length} more</span>` : ''}</div>`;
   }).join('');
 
+  const showPanel = S.panelOn && S.headings.length;
+  const panel = showPanel ? `<div class="tp ${S.front ? 'front' : ''}" data-t="panel">
+      <div class="tp-strip" data-t="panel-strip"><span class="tp-g">≡</span><span>Drag here to move · click a shortcut to change it</span>
+        <button class="tp-pen" data-act="pen" data-t="pen" aria-label="Design the panel">${icon('pen')}</button></div>
+      <div class="tp-cols">${S.headings.map(h => `<div class="tp-col ${h.colour}"><b>${esc(h.name)}</b>${h.picks.map(id => { const f = lineOf(id); return f ? `<div class="tp-ln"><span>${esc(f.r.n)}</span><span class="keys">${caps(f.r.k)}</span></div>` : ''; }).join('')}</div>`).join('')}</div>
+      <span class="tp-corner" data-t="panel-corner"></span></div>` : '';
+
+  const wk = (S.week ? S.week : 0) + (S.streak >= 2 ? ` · ${S.streak} weeks in a row` : '');
+  const bars = [...S.prev, S.week].map(n => n ? `<i style="height:${3 + Math.min(n, 4) * 2}px"></i>` : '<i class="z"></i>').join('');
   const menu = S.menu ? `<div class="menu" role="menu">
-      <button data-act="m-add"><span class="chk"></span>Add shortcut…<span class="sc">⌘N</span></button>
-      <button data-act="m-manage" data-t="m-manage"><span class="chk"></span>Shortcuts and settings…<span class="sc">⌘,</span></button><hr>
-      <button data-act="m-none"><span class="chk">✓</span>Show cards on the desktop</button>
-      <button data-act="m-daily" data-t="m-daily"><span class="chk">${S.daily ? '✓' : ''}</span>Today's shortcuts</button>
-      <button data-act="m-quiz" data-t="m-quiz"><span class="chk">${S.quiz ? '✓' : ''}</span>Quiz me</button><hr>
-      <span class="info" data-t="m-week"><span class="chk"></span>Learned this week: ${S.week}</span>
-      <span class="info"><span class="chk"></span>Version 0.4 (6)</span>
-      <button data-act="m-none"><span class="chk"></span>Quit AMS Shortcut Overview<span class="sc">⌘Q</span></button></div>` : '';
+      <button data-act="m-add">${mi('addkey')}Add shortcut…<span class="sc">⌘N</span></button>
+      <button data-act="m-manage" data-t="m-manage">${mi('sliders')}Shortcuts and settings…<span class="sc">⌘,</span></button><hr>
+      <button data-act="m-front" data-t="m-front">${mi(S.front ? 'cardsdesk' : 'cardsfront')}${S.front ? 'Send cards back to the desktop' : 'Show cards in front of all windows'}<span class="sc">⌃⌥K</span></button>
+      <button data-act="m-none">${mi('cardsdesk')}Show cards on the desktop<span class="sc">✓</span></button>
+      <button data-act="m-panel" data-t="m-panel">${mi('cardsfront')}Top Panel<span class="sc">${showPanel ? '✓' : ''}</span></button>
+      <button data-act="m-daily" data-t="m-daily">${mi('sun')}Today's shortcuts<span class="sc">${S.daily ? '✓' : ''}</span></button>
+      <button data-act="m-quiz" data-t="m-quiz">${mi('quizq')}Quiz me<span class="sc">${S.quiz ? '✓' : ''}</span></button><hr>
+      <span class="info" data-t="m-week">${mi('trophy')}Learned this week: ${wk}</span>
+      <span class="info"><span class="bars">${bars}</span>Last 4 weeks: ${[...S.prev, S.week].join(' · ')}, this week last</span>
+      <span class="info">${mi('info')}Version 0.9.7 (28)</span>
+      <button data-act="m-none">${mi('power')}Quit AMS Shortcut Overview<span class="sc">⌘Q</span></button></div>` : '';
 
   const cover = `<div class="win cover ${S.cover ? '' : 'away'}" data-act="cover" data-t="cover" aria-hidden="${!S.cover}">
       <div class="tb"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">Notes — Shopping list</span></div>
@@ -295,28 +415,57 @@ function renderStage() {
     const dotc = c => `var(--${c}-mark)`;
     let pane = '';
     if (S.tab === 'shortcuts') {
-      pane = S.cards.map(c => `<div class="grp"><span class="dot" style="background:${dotc(c.colour)}"></span><b style="color:${dotc(c.colour)}">${c.name}</b>
-        <span class="acts"><button>Move left</button><button>Move right</button><button data-act="remove" data-card="${c.name}" data-t="remove-${c.name}">Remove</button></span></div>
-        ${c.rows.slice(0, 2).map(r => `<div class="lrow">${esc(r.n)}<span class="keys">${caps(r.k)}</span><span style="color:${dotc(c.colour)}">Change</span></div>`).join('')}
-        <div class="lrow st">… ${Math.max(0, c.rows.length - 2)} more</div>`).join('');
+      const per = 4;
+      pane = `<div class="board" data-t="board"><span class="hint">≡ Drag a card onto another to put it there. The rows are the same as on your desktop.</span><div class="brow">${S.cards.map(c => `<span class="btile ${c.colour}"><span class="gp">≡</span>${c.name}</span>`).join('')}</div></div>` +
+        S.cards.map(c => `<div class="grp"><span class="dot" style="background:${dotc(c.colour)}"></span><b style="color:${dotc(c.colour)}">${c.name}</b>
+        <span class="acts"><button class="sm" data-act="colourmenu" data-card="${c.name}" data-t="colourbtn-${c.name}">Colour ▾</button>
+        <label class="qz ${S.quiz ? '' : 'off'}"><input type="checkbox" ${c.noQuiz ? '' : 'checked'} ${S.quiz ? '' : 'disabled'} data-act="cardquiz" data-card="${c.name}" data-t="quizapp-${c.name}">Quiz me</label>
+        <button class="sm" data-act="remove" data-card="${c.name}" data-t="remove-${c.name}">Remove</button></span>
+        ${S.colourFor === c.name ? `<div class="cmenu">${COLOUR_NAMES.map(n => `<button data-act="setcolour" data-card="${c.name}" data-colour="${n}" data-t="colour-${n}">${n === c.colour ? '✓ ' : ''}${n[0].toUpperCase() + n.slice(1)}</button>`).join('')}</div>` : ''}</div>
+        ${c.rows.slice(0, 1).map(r => `<div class="lrow">${esc(r.n)}<span class="keys">${caps(r.k)}</span><span style="color:${dotc(c.colour)}">Change</span></div>`).join('')}
+        <div class="lrow st">… ${Math.max(0, c.rows.length - 1)} more</div>`).join('');
+    } else if (S.tab === 'toppanel') {
+      const heads = S.draft;
+      pane = heads.length ? heads.map((h, i) => `<div class="grp"><span class="dot" style="background:${dotc(h.colour)}"></span><b style="color:${dotc(h.colour)}">${esc(h.name)}</b>
+          <span class="acts"><button class="sm" data-t="hcolour">Colour ▾</button><button class="sm" data-t="hremove">Remove heading</button></span></div>
+          ${h.picks.length ? h.picks.map(id => { const f = lineOf(id); return f ? `<div class="lrow">${esc(f.r.n)}<span class="st">${esc(f.c.name)}</span><span class="keys">${caps(f.r.k)}</span><button class="sm">Remove</button></div>` : ''; }).join('') : '<div class="lrow st">Nothing picked yet. Use Pick shortcut below the heading.</div>'}
+          <div class="lrow" style="position:relative"><button class="sm" data-act="pickmenu" data-t="pickshortcut">Pick shortcut ▾</button>
+          ${S.pickOpen ? `<div class="cmenu pmenu"><span class="cap">Obsidian</span>${LISTS.Obsidian.slice(0, 4).map(([n, k]) => `<button data-act="panelpick" data-id="Obsidian|${esc(n)}" data-t="pp-${esc(n)}">${esc(n)}&nbsp;&nbsp;${esc(k)}</button>`).join('')}</div>` : ''}</div>`).join('')
+        : '<p style="text-align:center;color:var(--muted);margin-top:40px">Top Panel has no headings yet.<br>Press Add heading, name it, pick shortcuts, then Save.</p>';
+      pane += `<div class="pbar"><button class="mbtn" data-act="addheading" data-t="addheading">Add heading</button><button class="mbtn">Put the panel back at the top</button><span class="sp"></span>
+          <button class="mbtn" data-act="p-cancel" data-t="p-cancel">Cancel</button><button class="mbtn prim" style="background:var(--amber-btn);border-color:var(--amber-btn)" data-act="p-save" data-t="p-save">Save</button></div>
+          <div class="hint">Drag the strip at the top of the panel to move it; drag its corner to make it wider.</div>`;
     } else if (S.tab === 'learned') {
-      pane = S.learnedList.length ? `<div class="week" data-t="weekline">This week: ${S.week} learned · ${S.learnedList.length} learned in all</div>` +
-        S.learnedList.map(l => `<div class="lrow">${esc(l.n)}<span class="st">${l.good ? 'Learned, no more rechecks' : 'Recheck on 30 Nov'}</span><span class="keys">${caps(l.k)}</span><span style="color:var(--purple-mark)">Bring back</span></div>`).join('')
-        : '<p style="text-align:center;color:var(--muted);margin-top:40px">Nothing learned yet</p>';
+      pane = S.learnedList.length ? `<div class="week" data-t="weekline">${icon('trophy', 'i tr')} This week: ${S.week} learned · ${S.learnedList.length + (S.learnedMore || 0)} learned in all</div>` +
+        (S.streak >= 2 ? `<div class="troph" data-t="trophies">${trophies(Math.min(S.streak, 12))}<span>${S.streak} weeks in a row</span></div>` : '') +
+        S.learnedList.map(l => `<div class="lrow">${esc(l.n)}<span class="st">${l.good ? 'Learned, no more rechecks' : 'Recheck on 29 Dec'}</span><span class="keys">${caps(l.k)}</span><span style="color:${dotc(l.colour || 'purple')}">Bring back</span></div>`).join('')
+        : '<p style="text-align:center;color:var(--muted);margin-top:40px"><b>Nothing learned yet</b><br>Tick a shortcut on a desktop card when you know it. It moves here, and comes back once after two weeks to check you still know it.</p>';
     } else if (S.tab === 'removed') {
-      pane = '<div class="week">Nothing is ever deleted. Bring back what you want to see again.</div><p style="text-align:center;color:var(--muted);margin-top:40px">Nothing removed</p>';
+      pane = '<p style="text-align:center;color:var(--muted);margin-top:40px"><b>Nothing removed</b><br>When you remove a shortcut or a whole app, it moves here instead of being deleted. Bring it back any time.</p>';
+    } else if (S.tab === 'settings') {
+      pane = `<div class="lrow">${mi('cardsdesk')}Show the cards on the desktop<span class="keys">On</span></div>
+        <div class="lrow">Cards in front of all windows: ⌃ ⌥ K<span class="keys"><span class="mbtn prim" style="background:var(--purple-mark)">Show now</span></span></div>
+        <div class="lrow">Show Top Panel<span class="keys">${S.panelOn && S.headings.length ? 'On' : 'Off'}</span></div><div class="lrow">Shortcuts per card: 6<span class="keys st">3 to 12</span></div>
+        <div class="lrow">${mi('sun')}Today's shortcuts<span class="keys">${S.daily ? 'On' : 'Off'}</span></div><div class="lrow">${mi('quizq')}Quiz me<span class="keys">${S.quiz ? 'On' : 'Off'}</span></div>
+        <div class="lrow">Open at login<span class="keys">On</span></div><div class="lrow"><span class="mbtn">Export my list…</span><span class="mbtn">Bring a list back in…</span></div>
+        <div class="lrow">${mi('info')}Version<span class="keys">0.9.7 (28)</span></div>`;
+    } else if (S.tab === 'g') {
+      pane = `<div class="gcourse">Course: learn it with a practice screen</div>
+        <div class="ghead" style="color:var(--coral-mark)">The cards on the desktop</div>
+        <div class="gpart"><div class="gpicwrap"><div class="gpic" data-act="gpic" data-t="gpic">${guidePic(1)}</div><button class="gcap" data-act="gpic">Click to see it bigger</button></div>
+        <ol class="glines">${GUIDE_LINES.map((t, i) => `<li><span class="gn">${i + 1}</span>${esc(t)}</li>`).join('')}</ol></div>`;
     } else {
-      pane = `<div class="lrow">Show the cards on the desktop<span class="keys">On</span></div><div class="lrow">Shortcuts per card: 6</div>
-        <div class="lrow">Today's shortcuts<span class="keys">${S.daily ? 'On' : 'Off'}</span></div><div class="lrow">Quiz me<span class="keys">${S.quiz ? 'On' : 'Off'}</span></div>
-        <div class="lrow">Open at login<span class="keys">On</span></div><div class="lrow">Version<span class="keys">0.4 (6)</span></div>`;
+      pane = `<div class="ghead" style="color:var(--purple-mark)">Version 0.9.7 (28) · 15 Dec 2026</div><div class="lrow st">• New look for How it works: 18 parts and "Signs in this app", 11 of them with a picture.</div>
+        <div class="ghead" style="color:var(--purple-mark)">Version 0.9.6 (27) · 8 Dec 2026</div><div class="lrow st">• New: How it works starts with a line that opens this app's course.</div>
+        <div class="ghead" style="color:var(--purple-mark)">Version 0.9.5 (26) · 7 Dec 2026</div><div class="lrow st">• Fixed: ⌘ , and "Settings…" always open the app's own Settings page.</div>`;
     }
-    const missing = ['Raycast','Fusion','Xcode','Safari','Mail','Notes'].filter(n => !S.cards.some(c => c.name === n));
+    const missing = READY.filter(n => !S.cards.some(c => c.name === n));
     manage = `<div class="win manage" data-t="manage">
       <div class="tb"><span class="dots"><i data-act="close-manage"></i><i></i><i></i></span><span class="ttl">AMS Shortcut Overview</span></div>
-      <div class="tabs">${[['shortcuts','Shortcuts'],['learned','Learned'],['removed','Removed'],['settings','Settings'],['g','How it works'],['w',"What's new"]].map(([k, l]) =>
+      <div class="tabs">${[['shortcuts','Shortcuts'],['toppanel','Top Panel'],['learned','Learned'],['removed','Removed'],['settings','Settings'],['g','How it works'],['w',"What's new"]].map(([k, l]) =>
         `<button class="${S.tab === k ? 'on' : ''}" data-act="tab" data-tab="${k}" data-t="tab-${k}">${l}</button>`).join('')}</div>
       <div class="pane">${pane}</div>
-      ${S.tab === 'shortcuts' ? `<div class="foot">Version 0.4 (6)<span class="sp"></span>
+      ${S.tab === 'shortcuts' ? `<div class="foot">Version 0.9.7 (28)<span class="sp"></span>
         <button class="mbtn" data-act="ready" data-t="ready">Add ready-made app ▾</button><button class="mbtn prim" data-act="m-add">Add shortcut</button>
         ${S.drop ? `<div class="drop">${missing.map(n => n === 'Safari' ? `<button data-act="pick" data-name="${n}" data-t="pick-${n}">${n} (8 shortcuts)</button>` : `<button disabled style="opacity:.45;cursor:default">${n} (8 shortcuts)</button>`).join('')}</div>` : ''}</div>` : ''}
       ${S.confirm ? `<div class="sheet"><div class="box"><b>Remove ${S.confirm} from the desktop?</b>
@@ -330,7 +479,7 @@ function renderStage() {
     const e = S.editor;
     editor = `<div class="win editor" data-t="editor"><div class="tb"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">New shortcut</span></div>
       <div class="in"><span class="h">New shortcut</span>
-      <span class="lab">App</span><input id="e-app" value="${esc(e.app)}" aria-label="App">
+      <span class="lab">App</span><span class="kr"><input id="e-app" value="${esc(e.app)}" placeholder="Obsidian" aria-label="App"><span class="mbtn">Pick ▾</span></span>
       <span class="lab">What it does</span><input id="e-name" value="${esc(e.name)}" placeholder="Search all files" aria-label="What it does" data-t="e-name">
       <span class="lab">Keys</span><span class="kr"><input id="e-keys" value="${esc(e.keys)}" placeholder="⌘ ⇧ F" aria-label="Keys" data-t="e-keys">
         ${['⌘','⌥','⌃','⇧'].map(m => `<button data-act="mod" data-m="${m}" title="${{'⌘':'Command','⌥':'Option','⌃':'Control','⇧':'Shift'}[m]}">${m}</button>`).join('')}</span>
@@ -339,16 +488,28 @@ function renderStage() {
       <span class="bt"><button class="mbtn" data-act="e-cancel" data-t="e-cancel">Cancel</button><button class="mbtn prim" style="background:var(--blue-mark);border-color:var(--blue-mark)" data-act="e-save" data-t="e-save">Save</button></span></div></div>`;
   }
 
+  const big = S.big ? `<div class="gbig"><div class="gbox"><div class="gtop"><b style="color:var(--coral-mark)">The cards on the desktop</b><button class="mbtn prim" data-act="gdone" data-t="gdone">Done</button></div>
+      <div class="gbody"><div class="gpic big">${guidePic(1.5)}</div><ol class="glines">${GUIDE_LINES.map((t, i) => `<li><span class="gn">${i + 1}</span>${esc(t)}</li>`).join('')}</ol></div></div></div>` : '';
+
   st.innerHTML = `<div class="mbar"><b>Finder</b><span>File</span><span>Edit</span><span>View</span><span>Go</span><span class="sp"></span>
       <button class="kicon ${S.menu ? 'open' : ''}" data-act="kicon" data-t="kicon" aria-label="Shortcut Overview menu">${icon('keycap')}</button>
-      <span>Mon 16 Nov&nbsp; 09:41</span></div>
-    ${menu}<div class="strip">${cards}</div>${cover}${manage}${editor}${S.toast ? `<div class="toast">${esc(S.toast)}</div>` : ''}`;
+      <span>Mon 15 Dec&nbsp; 09:41</span></div>
+    ${menu}${panel}<div class="strip ${S.front ? 'front' : ''}">${cards}</div>${cover}${manage}${editor}${big}${S.toast ? `<div class="toast">${esc(S.toast)}</div>` : ''}`;
   markTarget();
+}
+/* One picture from How it works: a card with numbered circles (the real part has 7; three here). */
+const GUIDE_LINES = ["The app's name: drag the heading onto another card to put this card there.", 'How many of this app\'s shortcuts you have learned.', 'The plus adds a shortcut for this app.'];
+function guidePic(z) {
+  return `<div class="gcard" style="transform:scale(${z});transform-origin:0 0"><div class="card coral" style="width:230px"><div class="hd"><span class="gp">≡</span><b>Raycast</b><span class="lrn">2 learned</span><span class="plus"><svg viewBox="0 0 12 12"><path d="M6 1.5v9 M1.5 6h9"/></svg></span></div>
+    <div class="row"><span class="tk"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.6"/></svg></span><span class="nm">Action panel</span><span class="keys">${caps('⌘ K')}</span></div>
+    <div class="row"><span class="tk"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.6"/></svg></span><span class="nm">Go back</span><span class="keys">${caps('Esc')}</span></div></div>
+    <i class="gc" style="left:62px;top:2px">1</i><i class="gc" style="left:150px;top:2px">2</i><i class="gc" style="left:208px;top:2px">3</i></div>`;
 }
 function cleanKeys(k) { return keyParts(k.trim()).map(p => p.length === 1 ? p.toUpperCase() : p).join(' '); }
 function findRow(id) { const [cn, rn] = id.split('|'); const c = S.cards.find(c => c.name === cn); return c && { c, r: c.rows.find(r => r.n === rn) }; }
 
 function toast(t) { S.toast = t; renderStage(); clearTimeout(toast.h); toast.h = setTimeout(() => { S.toast = ''; renderStage(); }, 1600); }
+function openTopPage() { S.manage = true; S.tab = 'toppanel'; S.draft = S.headings.map(h => ({ ...h, picks: [...h.picks] })); S.pickOpen = false; renderStage(); emit('toppage'); }
 
 /* Clicks inside the pretend Mac */
 document.getElementById('stage').addEventListener('click', ev => {
@@ -358,6 +519,8 @@ document.getElementById('stage').addEventListener('click', ev => {
   switch (a) {
     case 'cover': if (S.cover) { S.cover = false; renderStage(); emit('uncover'); } break;
     case 'kicon': S.menu = !S.menu; renderStage(); if (S.menu) emit('menu'); break;
+    case 'm-front': S.menu = false; S.front = !S.front; renderStage(); emit('front', S.front); break;
+    case 'm-panel': S.menu = false; if (!S.headings.length) { openTopPage(); } else { S.panelOn = !S.panelOn; renderStage(); emit('panel', S.panelOn); } break;
     case 'm-quiz': S.quiz = !S.quiz; S.menu = false; if (!S.quiz) S.revealed.clear(); renderStage(); emit('quiz', S.quiz); break;
     case 'm-daily': S.daily = !S.daily; S.menu = false; renderStage(); emit('daily', S.daily); break;
     case 'm-manage': S.menu = false; S.manage = true; S.tab = 'shortcuts'; renderStage(); emit('manage'); break;
@@ -366,17 +529,27 @@ document.getElementById('stage').addEventListener('click', ev => {
     case 'tick': tick(el.dataset.id); break;
     case 'keys': { const id = el.dataset.id; if (!S.quiz) break; S.revealed.has(id) ? S.revealed.delete(id) : S.revealed.add(id); renderStage(); emit('pin', S.revealed.has(id)); break; }
     case 'plus': openEditor(el.dataset.card); break;
-    case 'mod': { const k = document.getElementById('e-keys'); S.editor.keys = (k.value ? k.value + ' ' : '') + el.dataset.m; S.editor.name = document.getElementById('e-name').value; renderStage(); document.getElementById('e-keys').focus(); break; }
+    case 'pen': openTopPage(); break;
+    case 'mod': { const k = document.getElementById('e-keys'); S.editor.keys = (k.value ? k.value + ' ' : '') + el.dataset.m; S.editor.name = document.getElementById('e-name').value; renderStage(); document.getElementById('e-keys').focus(); emit('keyed'); break; }
     case 'e-cancel': S.editor = null; renderStage(); emit('e-cancel'); break;
     case 'e-save': saveEditor(); break;
-    case 'tab': S.tab = el.dataset.tab; S.drop = false; renderStage(); emit('tab', S.tab); break;
+    case 'tab': S.tab = el.dataset.tab; S.drop = false; S.colourFor = null; S.pickOpen = false; renderStage(); emit('tab', S.tab); break;
     case 'close-manage': S.manage = false; renderStage(); break;
     case 'ready': S.drop = !S.drop; renderStage(); emit('ready'); break;
     case 'pick': { const n = el.dataset.name; S.drop = false;
-      const lists = { Safari: [['New tab','⌘ T'],['Close tab','⌘ W'],['Reopen closed tab','⌘ ⇧ T'],['Go to address bar','⌘ L'],['Find on page','⌘ F'],['Reader view','⌘ ⇧ R'],['Next tab','⌃ ⇥'],['Show tab overview','⌘ ⇧ \\']],
-        Xcode: [['Build','⌘ B'],['Run','⌘ R'],['Stop','⌘ .'],['Open quickly','⌘ ⇧ O'],['Find in project','⌘ ⇧ F'],['Show or hide navigator','⌘ 0'],['Comment or uncomment line','⌘ /'],['Clean build folder','⌘ ⇧ K']] };
-      const rows = (lists[n] || lists.Safari).map(([x, k]) => ({ n: x, k }));
-      S.cards.push({ name: n, colour: n === 'Safari' ? 'green' : 'coral', learned: 0, rows }); renderStage(); emit('picked', n); break; }
+      S.cards.push(mkCard(n)); renderStage(); emit('picked', n); break; }
+    case 'colourmenu': S.colourFor = S.colourFor === el.dataset.card ? null : el.dataset.card; renderStage(); emit('colourmenu'); break;
+    case 'setcolour': { const c = S.cards.find(c => c.name === el.dataset.card); c.colour = el.dataset.colour; S.colourFor = null; renderStage(); emit('coloured', c.colour); break; }
+    case 'cardquiz': { const c = S.cards.find(c => c.name === el.dataset.card); c.noQuiz = !c.noQuiz; renderStage(); emit('cardquiz', c.noQuiz); break; }
+    case 'addheading': { const used = S.draft.map(h => h.colour), free = ['purple', 'coral', 'slate', 'blue', 'green'].filter(c => !used.includes(c));
+      S.draft.push({ name: 'Heading ' + (S.draft.length + 1), colour: free[0] || 'purple', picks: [] }); renderStage(); emit('heading'); break; }
+    case 'pickmenu': S.pickOpen = !S.pickOpen; renderStage(); emit('pickmenu'); break;
+    case 'panelpick': S.draft[0].picks.push(el.dataset.id); S.pickOpen = false; renderStage(); emit('panelpick'); break;
+    case 'p-cancel': S.draft = S.headings.map(h => ({ ...h, picks: [...h.picks] })); S.pickOpen = false; renderStage(); break;
+    case 'p-save': if (!S.draft.length) { toast('Add a heading first.'); break; }
+      S.headings = S.draft.map(h => ({ ...h, picks: [...h.picks] })); S.panelOn = true; S.manage = false; S.pickOpen = false; renderStage(); emit('panelsaved'); break;
+    case 'gpic': S.big = true; renderStage(); emit('big'); break;
+    case 'gdone': S.big = false; renderStage(); break;
     case 'remove': S.confirm = el.dataset.card; renderStage(); emit('ask-remove'); break;
     case 'cancel-remove': S.confirm = null; renderStage(); emit('cancel-remove'); break;
     case 'do-remove': S.cards = S.cards.filter(c => c.name !== S.confirm); S.confirm = null; renderStage(); emit('removed'); break;
@@ -387,14 +560,17 @@ document.getElementById('stage').addEventListener('mouseover', ev => {
   const row = ev.target.closest('.row'); const id = row ? row.dataset.row : null;
   if (id !== S.pointing) { S.pointing = id; if (S.quiz) { renderStage(); if (id) emit('point', id); } }
 });
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape' && S.big) { S.big = false; renderStage(); }
+});
 document.getElementById('stage').addEventListener('keydown', ev => {
   if (ev.key === 'Escape' && S.editor) { S.editor = null; renderStage(); emit('e-cancel'); }
   if (ev.key === 'Enter' && S.editor) { ev.preventDefault(); saveEditor(); }
 });
 document.getElementById('stage').addEventListener('input', ev => {
   if (!S.editor) return;
-  if (ev.target.id === 'e-keys') { S.editor.keys = ev.target.value; document.getElementById('e-looks').innerHTML = caps(cleanKeys(ev.target.value)); }
-  if (ev.target.id === 'e-name') S.editor.name = ev.target.value;
+  if (ev.target.id === 'e-keys') { S.editor.keys = ev.target.value; document.getElementById('e-looks').innerHTML = caps(cleanKeys(ev.target.value)); if (cleanKeys(ev.target.value)) emit('keyed'); }
+  if (ev.target.id === 'e-name') { S.editor.name = ev.target.value; if (ev.target.value.trim()) emit('named'); }
   if (ev.target.id === 'e-app') S.editor.app = ev.target.value;
 });
 
@@ -406,7 +582,7 @@ function tick(id) {
       const wasRecheck = !!f.r.recheck;
       f.c.rows = f.c.rows.filter(r => r !== f.r); f.c.learned++;
       const prev = S.learnedList.find(l => l.n === f.r.n);
-      if (prev) prev.good = true; else { S.learnedList.push({ n: f.r.n, k: f.r.k, good: wasRecheck }); S.week++; }
+      if (prev) prev.good = true; else { S.learnedList.push({ n: f.r.n, k: f.r.k, good: wasRecheck, colour: f.c.colour }); S.week++; }
       renderStage(); emit('tick', { name: f.r.n, recheck: wasRecheck });
     }, 300); }, 600);
 }
@@ -415,52 +591,107 @@ function saveEditor() {
   const e = S.editor, a = e.app.trim(), n = e.name.trim(), k = cleanKeys(e.keys);
   if (!a) e.problem = "Type the app's name."; else if (!n) e.problem = 'Say what the shortcut does.'; else if (!k) e.problem = 'Type the keys, for example ⌘ ⇧ F.';
   else { let c = S.cards.find(c => c.name.toLowerCase() === a.toLowerCase());
-    if (!c) { c = { name: a, colour: 'green', learned: 0, rows: [] }; S.cards.push(c); }
+    if (!c) { c = { name: a, colour: 'green', learned: 0, noQuiz: false, rows: [] }; S.cards.push(c); }
     c.rows.push({ n, k }); S.editor = null; renderStage(); emit('saved', { app: c.name, n }); return; }
   renderStage(); emit('problem');
 }
 
 /* ---------- Lessons (see → try → check) ---------- */
+const SIGNS_CARDS = [
+  'Empty circle — still learning; click it when you know the shortcut.',
+  'Tick in the circle, row crossed out — just learned; the row leaves the card.',
+  '"Still know it?" — a learned shortcut came back once after two weeks; tick it if you still know it.',
+  '"Today" — the card shows today\'s pick.',
+  'Blank key with a question mark — Quiz me is on for this card; point at the row or click to see the keys.',
+  '"2 more" — more shortcuts than fit; they take turns.',
+  '"N learned" — how many of this app\'s shortcuts you have learned.',
+  'Plus at the top of a card — add a shortcut for this app.',
+  'Three lines ≡ — drag here: a card\'s heading, or the strip of the Top Panel.',
+  'Slanted lines in the panel\'s corner — drag to make the Top Panel wider or narrower.',
+  'Pen on the panel — opens the page where you design the Top Panel.',
+  'Coloured dot — the colour of an app or a heading; the "Colour" menu next to it changes it by name.',
+];
+const SIGNS_MENU = [
+  'Keyboard key — the app itself, in the menu bar.',
+  'Two cards, the front one with a key — show the cards in front of all windows (⌃ ⌥ K).',
+  'Screen with a card along its bottom — the cards on the desktop.',
+  'Key with a plus — add a shortcut.',
+  'Two sliders — the window with your shortcuts and settings.',
+  'Sun — Today\'s shortcuts.',
+  'Question mark in a circle — Quiz me.',
+  'Trophy — what you learned; a row of trophies is one per week in a row, and "and 3 more" means more weeks than fit.',
+  'Four tiny bars — what you learned in each of the last 4 weeks, this week on the right; a dot is a week with nothing.',
+  'i in a circle — the version.',
+  'Power sign — quit the app.',
+  'Red triangle — your list could not be saved.',
+];
+const SIGNS_WINDOW = [
+  '"Learned" on the Shortcuts page — you have learned this shortcut; it is hidden from its card.',
+  'Grey box with a warning mark — a notice, for example that your list was put back from a safety copy; nothing is wrong.',
+  'Red line "Could not save your list" — your list could not be saved.',
+  'Numbered circle (in this guide) — the number of the line that explains that place on the picture.',
+  'Small black or white capsule under a picture — a click shows the picture bigger.',
+];
+
 const LESSONS = [
   { title: 'Your cards', icon: 'laptop', steps: [
-    { kind: 'look', head: 'One colour card per app', text: 'Your shortcuts sit on the desktop, along the bottom, one card per app. They live behind your windows. Right now a window covers them.', target: 'cover' },
-    { kind: 'try', head: 'Uncover the desktop', text: 'Click the Notes window to move it aside. On your Mac: move windows away, or spread thumb and three fingers on the trackpad.', target: 'cover', wait: 'uncover', ok: 'There they are: Obsidian, Raycast and Finder.' },
-    { kind: 'check', head: 'Quick check', text: 'Where do the cards live?', answers: ['On the desktop, behind your windows', 'Floating above every window', 'In the Dock'], right: 0, ok: 'Right. Windows always cover them.' },
+    { kind: 'look', head: 'One colour card for each app', text: 'Your shortcuts sit on your desktop, one colour card for each app, behind all your windows. A card lists the shortcuts you are still learning. The app lives in the menu bar at the top right and has no Dock icon. Right now a window covers the cards.', target: 'cover', setup: () => scene({ cover: true }) },
+    { kind: 'try', head: 'Uncover the desktop', text: 'Click the Notes window to move it aside. On your Mac: move windows away, or spread thumb and three fingers on the trackpad.', target: 'cover', wait: 'uncover', ok: 'There they are: Obsidian, Raycast and Finder.', setup: () => scene({ cover: true }) },
+    { kind: 'look', head: 'The heading of a card', text: 'The heading has the app\'s name and how many shortcuts you have learned. The plus adds a shortcut for this app. Drag the heading (the ≡) onto another card to put this card there. Cards that do not fit in one row go into a second row above.', target: 'hd-Obsidian', setup: () => scene({ fn: () => { S.cards[0].learned = 2; } }) },
+    { kind: 'try', head: 'Bring the cards in front', text: 'A window hides the cards? Press ⌃ ⌥ K in any app, or type "keys" in Alfred. Here, use the menu bar icon and choose "Show cards in front of all windows".', target: 'kicon', menuTarget: 'm-front', wait: 'front', need: true, ok: 'Now the cards are in front of every window. Escape, ⌃ ⌥ K again or a click anywhere else sends them back. While they are in front, ticks and the plus work, ⌘ , opens Settings and ⌘ N adds a shortcut.', setup: () => scene({ cover: true }) },
+    { kind: 'check', head: 'Quick check', text: 'Where do the cards live when you do nothing?', answers: ['On the desktop, behind your windows', 'Floating above every window', 'In the Dock'], right: 0, ok: 'Right. Windows always cover them, until you press ⌃ ⌥ K.', setup: () => scene() },
   ]},
-  { title: 'Reading a row', icon: 'keycap', steps: [
-    { kind: 'look', head: 'Circle · what it does · keys', text: 'Each row has a circle to tick, what the shortcut does, and the keys to press, drawn as little keys.', target: 'row-Search all files' },
-    { kind: 'try', head: 'Learn the four symbols', text: 'Click each symbol below to see its name.', legend: true, wait: 'legend-all', ok: 'You know all four symbols now.' },
-    { kind: 'check', head: 'Quick check', text: 'Search all files is ⌘ ⇧ F. Which key is ⇧?', answers: ['Option', 'Shift', 'Control'], right: 1, ok: 'Yes: Command, Shift and F together.' },
+  { title: 'Rows and ticking', icon: 'keycap', steps: [
+    { kind: 'look', head: 'Circle · what it does · keys', text: 'Each row has a circle to tick, what the shortcut does, and the keys to press, drawn as little keys. ⌘ is Command, ⌥ Option, ⌃ Control, ⇧ Shift.', target: 'row-Search all files', setup: () => scene() },
+    { kind: 'check', head: 'Quick check', text: 'Search all files is ⌘ ⇧ F. Which key is ⇧?', answers: ['Option', 'Shift', 'Control'], right: 1, ok: 'Yes: Command, Shift and F together.', setup: () => scene() },
+    { kind: 'try', head: 'You know one? Tick it', text: 'You know Quick switcher (⌘ O). Click its circle.', target: 'tick-Quick switcher', wait: 'tick', ok: 'Ticked. It is crossed out and leaves the card. The card now says "1 learned".', setup: () => scene() },
+    { kind: 'look', head: 'Two weeks later: "Still know it?"', text: 'After two weeks it comes back once, at the top, with the label "Still know it?".', setup: () => scene({ fn: withRecheck }), target: 'row-Quick switcher' },
+    { kind: 'try', head: 'Still know it?', text: 'Tick it again: no more rechecks, and it leaves the card. (Forgot it? Right-click the row and choose "Still learning". Right-click also has "I know it" and "Change…".)', target: 'tick-Quick switcher', wait: 'tick', ok: 'Hidden from the card, but still in your list: it waits on the Learned page as "Learned, no more rechecks", and "Bring back" puts it on the card again.', setup: () => scene({ fn: withRecheck }) },
+    { kind: 'check', head: 'Quick check', text: 'When does a ticked shortcut come back?', answers: ['Every morning', 'Once, after two weeks', 'Never'], right: 1, ok: 'Right: once, as "Still know it?".', setup: () => scene() },
+    { kind: 'check', head: 'Quick check', text: 'You ticked a shortcut and it left the card. Is it deleted?', answers: ['Yes, it is deleted', 'No, it is only hidden and stays in your list', 'Only after two weeks'], right: 1, ok: 'Right. Ticking never deletes anything. Nothing is ever deleted: even "Remove" only moves a shortcut to the Removed page. When every shortcut of an app is learned, its card leaves the desktop.', setup: () => scene() },
   ]},
-  { title: 'Ticking off', icon: 'stopwatch', steps: [
-    { kind: 'try', head: 'You know one? Tick it', text: 'You know Quick switcher (⌘ O). Click its circle.', target: 'tick-Quick switcher', wait: 'tick', ok: 'Ticked. It is crossed out and leaves the card. The card now says "1 learned".' },
-    { kind: 'look', head: 'Two weeks later: a recheck', text: 'After 14 days it comes back once, at the top, with a "Recheck" label.', setup: () => { const c = S.cards[0]; if (!c.rows.some(r => r.recheck)) { c.rows.unshift({ n: 'Quick switcher', k: '⌘ O', recheck: true }); c.learned = Math.max(0, c.learned - 1); } }, target: 'row-Quick switcher' },
-    { kind: 'try', head: 'Still know it?', text: 'Tick it again: no more rechecks, and it leaves the card. (Forgot it? On your Mac, right-click the row and choose "Still learning".)', target: 'tick-Quick switcher', wait: 'tick', ok: 'Hidden from the card, but still in your list: it waits on the Learned page, and "Bring back" puts it on the card again.' },
-    { kind: 'check', head: 'Quick check', text: 'When does a ticked shortcut come back?', answers: ['Every morning', 'Once, after two weeks', 'Never'], right: 1, ok: 'Right: once, as a recheck.' },
-    { kind: 'check', head: 'Quick check', text: 'You ticked a shortcut and it left the card. Is it deleted?', answers: ['Yes, it is deleted', 'No, it is only hidden and stays in your list', 'Only after two weeks'], right: 1, ok: 'Right. Ticking never deletes. Nothing is ever deleted: even "Remove" only moves a shortcut to the Removed page, and you can bring it back.' },
-  ]},
-  { title: 'Quiz me', icon: 'glasses', steps: [
-    { kind: 'try', head: 'Open the menu bar icon', text: 'Click the keyboard-key icon at the top right of the screen.', target: 'kicon', wait: 'menu', ok: 'This menu has the switches.' },
-    { kind: 'try', head: 'Switch on Quiz me', text: 'Choose "Quiz me".', target: 'm-quiz', wait: 'quiz', ok: 'The keys now show as "?". You still see how many keys it takes.', reopenMenu: true },
-    { kind: 'try', head: 'Guess, then point', text: 'Say the keys for Command palette out loud. Then point at its row to check.', target: 'row-Command palette', wait: 'point', ok: 'Point away and they hide again.' },
-    { kind: 'try', head: 'Keep them shown', text: 'Click the "?" keys of New note. They stay shown until you click them again.', target: 'keys-New note', wait: 'pin', ok: 'Pinned. Click again to hide them.' },
-  ]},
-  { title: "Today's shortcuts", icon: 'sun', steps: [
-    { kind: 'try', head: 'A fresh pick each day', text: 'Open the menu bar icon and choose "Today\'s shortcuts".', target: 'kicon', wait: 'daily', ok: 'Each card now says "Today" and shows a new mix.', menuTarget: 'm-daily' },
-    { kind: 'look', head: 'How the pick works', text: 'The mix stays the same all day and changes after midnight. Rechecks still come first. Your list order is not changed.', target: 'today' },
-    { kind: 'check', head: 'Quick check', text: 'You restart the Mac at lunch. What happens to today\'s pick?', answers: ['It shuffles again', 'It stays the same', 'It goes back to list order'], right: 1, ok: 'Right: only a new day brings a new pick.' },
+  { title: 'Quiz me and Today', icon: 'glasses', steps: [
+    { kind: 'try', head: 'Open the menu bar icon', text: 'Click the keyboard-key icon at the top right of the screen.', target: 'kicon', wait: 'menu', ok: 'This menu has the switches.', setup: () => scene() },
+    { kind: 'try', head: 'Switch on Quiz me', text: 'Choose "Quiz me".', target: 'm-quiz', wait: 'quiz', ok: 'The keys now show as a blank key with a question mark. You still see how many keys it takes.', reopenMenu: true, setup: () => scene({ menu: true }) },
+    { kind: 'try', head: 'Guess, then point', text: 'Say the keys for Command palette out loud. Then point at its row to check.', target: 'row-Command palette', wait: 'point', robot: { type: 'hover' }, ok: 'Point away and they hide again.', setup: () => scene({ quiz: true }) },
+    { kind: 'try', head: 'Keep them shown', text: 'Click the keys of New note. They stay shown until you click them again.', target: 'keys-New note', wait: 'pin', need: true, ok: 'Pinned. Click again to hide them. To always show one card\'s keys, untick "Quiz me" next to that app on the Shortcuts page.', setup: () => scene({ quiz: true }) },
+    { kind: 'try', head: 'A fresh pick each day', text: 'Open the menu bar icon and choose "Today\'s shortcuts". It is off until you switch it on.', target: 'kicon', menuTarget: 'm-daily', wait: 'daily', ok: 'Each card now says "Today" and shows a new mix.', setup: () => scene() },
+    { kind: 'look', head: 'How the pick works', text: 'The mix stays the same all day and changes after midnight. Rechecks still come first. Your list order is not changed. With Quiz me on too, you get a new quiz every day.', target: 'today', setup: () => scene({ daily: true }) },
+    { kind: 'check', head: 'Quick check', text: 'You restart the Mac at lunch. What happens to today\'s pick?', answers: ['It shuffles again', 'It stays the same', 'It goes back to list order'], right: 1, ok: 'Right: only a new day brings a new pick.', setup: () => scene({ daily: true }) },
   ]},
   { title: 'Add your own', icon: 'notebook', steps: [
-    { kind: 'try', head: 'Use the + on a card', text: 'Click the small + at the top right of the Finder card.', target: 'plus-Finder', wait: 'editor', ok: 'The app is already filled in: Finder.' },
-    { kind: 'try', head: 'Fill it in and Save', text: 'What it does: "Desktop folder". Keys: press the ⌘ and ⇧ buttons, then type D. Then Save.', target: 'e-name', wait: 'saved', ok: 'Saved. It is the newest row of the Finder card ("+3 more").', hint: 'The "Looks like" line shows the keys as they will look on the card.' },
-    { kind: 'look', head: 'Cancel and change', text: 'Cancel (or Escape) closes without saving. To change or remove a shortcut later, right-click its row and choose "Change…"; the Remove button is in the same window.', target: 'card-Finder' },
+    { kind: 'try', head: 'Use the plus on a card', text: 'Click the small plus at the top right of the Finder card.', target: 'plus-Finder', wait: 'editor', ok: 'The app is already filled in: Finder.', setup: () => scene() },
+    { kind: 'try', head: 'What it does', text: 'In "What it does", type: Desktop folder.', target: 'e-name', wait: 'named', robot: { type: 'type', value: 'Desktop folder' }, ok: 'Good. Now the keys.', setup: () => scene({ editor: { app: 'Finder', name: '', keys: '', problem: '' } }) },
+    { kind: 'try', head: 'The keys', text: 'In "Keys", type ⌘ ⇧ D. Or press the ⌘ and ⇧ buttons, then type D.', target: 'e-keys', wait: 'keyed', robot: { type: 'type', value: '⌘ ⇧ D' }, hint: 'The "Looks like" line shows the keys as they will look on the card.', ok: 'That is how it will look on the card.', setup: () => scene({ editor: { app: 'Finder', name: 'Desktop folder', keys: '', problem: '' } }) },
+    { kind: 'try', head: 'Save', text: 'Press Save.', target: 'e-save', wait: 'saved', ok: 'Saved. It is the newest row of the Finder card ("3 more").', setup: () => scene({ editor: { app: 'Finder', name: 'Desktop folder', keys: '⌘ ⇧ D', problem: '' } }) },
+    { kind: 'look', head: 'Three ways in, and Cancel', text: 'Three ways in: the plus on a card, "Add shortcut…" in the menu (⌘ N), or the button on the Shortcuts page. Cancel (or Escape) changes nothing; Save keeps it. To change a shortcut later, right-click its row and choose "Change…".', target: 'card-Finder', setup: () => scene({ fn: () => { S.cards[2].rows.push({ n: 'Desktop folder', k: '⌘ ⇧ D' }); } }) },
+    { kind: 'check', head: 'Quick check', text: 'You press Cancel in the New shortcut window. What happens?', answers: ['Nothing is saved', 'The shortcut is saved anyway', 'The app closes'], right: 0, ok: 'Right: Cancel (or Escape) changes nothing.', setup: () => scene() },
   ]},
   { title: 'The window', icon: 'map', steps: [
-    { kind: 'try', head: 'Open the window', text: 'Menu bar icon → "Shortcuts and settings…".', target: 'kicon', menuTarget: 'm-manage', wait: 'manage', ok: 'Six pages: Shortcuts, Learned, Removed, Settings, How it works, What\'s new.' },
-    { kind: 'try', head: 'See what you learned', text: 'Open the Learned page.', target: 'tab-learned', wait: 'tab', ok: 'It shows this week\'s count and everything you learned.' },
-    { kind: 'try', head: 'Add a ready-made app', text: 'Go back to Shortcuts, press "Add ready-made app" and pick Safari.', target: 'tab-shortcuts', wait: 'picked', ok: 'Safari\'s green card with 8 shortcuts is on the desktop.', chain: ['ready', 'pick-Safari'] },
-    { kind: 'try', head: 'Remove asks first', text: 'Press "Remove" next to Safari. Then press Cancel to keep it.', target: 'remove-Safari', wait: 'cancel-remove', alt: 'removed', ok: 'Nothing removed. Remove only moves a card to the Removed page. Nothing is ever deleted.', chain: ['cancel-remove'] },
-    { kind: 'look', head: 'Learned this week', text: 'The menu bar menu also shows your count for the week. The week starts on Monday.', setup: () => { S.manage = false; S.menu = true; }, target: 'm-week' },
+    { kind: 'try', head: 'Open the window', text: 'Menu bar icon → "Shortcuts and settings…".', target: 'kicon', menuTarget: 'm-manage', wait: 'manage', ok: 'Seven pages: Shortcuts, Top Panel, Learned, Removed, Settings, How it works, What\'s new.', setup: () => scene() },
+    { kind: 'try', head: 'Colours have names', text: 'The board shows your cards in the rows of your desktop. Under it, press "Colour" next to Obsidian and choose Slate.', target: 'colourbtn-Obsidian', hops: { colourmenu: 'colour-slate' }, wait: 'coloured', need: 'slate', ok: 'Obsidian is slate now: a calm blue-grey. The colour is picked by name.', setup: () => scene({ manage: true }) },
+    { kind: 'try', head: 'Quiz me for one card', text: 'Untick "Quiz me" next to Obsidian. (It works while Quiz me is on in Settings.)', target: 'quizapp-Obsidian', wait: 'cardquiz', need: true, ok: 'Now the Obsidian card always shows its keys, while the other cards keep hiding theirs.', setup: () => scene({ manage: true, quiz: true }) },
+    { kind: 'try', head: 'See what you learned', text: 'Open the Learned page.', target: 'tab-learned', wait: 'tab', need: 'learned', ok: 'It shows this week\'s count, one trophy for each week in a row, and everything you learned, with the day its recheck is due.', setup: () => scene({ manage: true, learned: ['Obsidian|Quick switcher', 'Raycast|Go back'], week: 2, streak: 3, prev: [2, 1, 3], fn: () => { S.learnedMore = 3; } }) },
+    { kind: 'try', head: 'Add a ready-made app', text: 'On the Shortcuts page press "Add ready-made app" and pick Safari.', target: 'ready', hops: { ready: 'pick-Safari' }, wait: 'picked', ok: 'Safari\'s green card with 8 checked shortcuts is on the desktop. Nine apps come ready-made.', setup: () => scene({ manage: true }) },
+    { kind: 'try', head: 'Remove asks first', text: 'Press "Remove" next to Safari. Then press Cancel to keep it.', target: 'remove-Safari', hops: { 'ask-remove': 'cancel-remove' }, wait: 'cancel-remove', alt: 'removed', ok: 'Nothing removed. Remove only moves a card to the Removed page. Nothing is ever deleted.', setup: () => scene({ manage: true, cards: ['Obsidian', 'Safari'] }) },
+    { kind: 'try', head: 'Settings', text: 'Open the Settings page.', target: 'tab-settings', wait: 'tab', need: 'settings', ok: 'Show the cards, "Show now" for the cards in front, the Top Panel switch, how many shortcuts a card shows (3 to 12), Today\'s shortcuts, Quiz me and Open at login. Lower down: Export my list and Bring a list back in.', setup: () => scene({ manage: true }) },
+    { kind: 'try', head: 'How it works', text: 'Open the How it works page.', target: 'tab-g', wait: 'tab', need: 'g', ok: 'The page starts with a line that opens this course. Every part is a picture of the real screen with a few short lines. Next to it, What\'s new lists every version, newest first.', setup: () => scene({ manage: true }) },
+    { kind: 'try', head: 'Pictures open bigger', text: 'Click the picture.', target: 'gpic', wait: 'big', ok: 'The picture opens bigger, with its numbered circles and lines. Done or Escape closes it.', setup: () => scene({ manage: true, tab: 'g' }) },
+  ]},
+  { title: 'Top Panel', icon: 'panel', steps: [
+    { kind: 'look', head: 'A second panel, made by you', text: 'The Top Panel sits at the top of the screen. It has columns: each has a heading you name, with its own colour, and single shortcuts you picked from any card. Its keys always show. It comes in front with the cards (⌃ ⌥ K). Drag the strip with ≡ to move it; drag the corner to make it wider or narrower.', target: 'panel', setup: () => scene({ panelOn: true, headings: HEADINGS() }) },
+    { kind: 'try', head: 'Open the design page', text: 'Click the pen on the panel.', target: 'pen', wait: 'toppage', ok: 'This is the page where you design the panel. Changes wait for Save; Cancel keeps everything as it was.', setup: () => scene({ panelOn: true, headings: HEADINGS() }) },
+    { kind: 'try', head: 'Add a heading', text: 'Press "Add heading".', target: 'addheading', wait: 'heading', ok: 'A new heading. Click its name to rename it; the Colour menu lists the colours by name.', setup: () => scene({ manage: true, tab: 'toppanel' }) },
+    { kind: 'try', head: 'Pick a shortcut', text: 'Press "Pick shortcut" and choose Quick switcher.', target: 'pickshortcut', hops: { pickmenu: 'pp-Quick switcher' }, wait: 'panelpick', ok: 'Picked. The menu lists every shortcut by app. "Remove" next to a pick only takes it off the panel.', setup: () => scene({ manage: true, tab: 'toppanel', draft: [{ name: 'Heading 1', colour: 'purple', picks: [] }] }) },
+    { kind: 'try', head: 'Save', text: 'Press Save.', target: 'p-save', wait: 'panelsaved', ok: 'Saved. The panel is at the top of the desktop. "Put the panel back at the top" brings back a lost panel.', setup: () => scene({ manage: true, tab: 'toppanel', draft: [{ name: 'Heading 1', colour: 'purple', picks: ['Obsidian|Quick switcher'] }] }) },
+    { kind: 'check', head: 'Quick check', text: 'You press "Remove" next to a pick on the panel. What happens to that shortcut on its card?', answers: ['It is deleted from its card', 'It stays on its card, with what you learned', 'It moves to the Removed page'], right: 1, ok: 'Right. Remove only takes a pick off the panel. "Remove heading" works the same way.', setup: () => scene({ panelOn: true, headings: HEADINGS() }) },
+  ]},
+  { title: 'Signs in this app', icon: 'flag', steps: [
+    { kind: 'look', head: 'On the cards and the panel', text: 'A mark or colour means one thing only. Here is what each one says.', list: SIGNS_CARDS, target: 'card-Obsidian', setup: () => scene({ panelOn: true, headings: HEADINGS(), quiz: true, fn: () => { withRecheck(); S.cards[0].learned = 2; } }) },
+    { kind: 'look', head: 'In the menu, Settings and Learned', text: 'The marks in the menu bar menu come back in Settings and on the Learned page.', list: SIGNS_MENU, target: 'm-week', setup: () => scene({ menu: true, week: 2, streak: 3, prev: [2, 1, 3] }) },
+    { kind: 'look', head: 'In the window and in the guide', text: 'These marks live in the window and in How it works.', list: SIGNS_WINDOW, target: 'manage', setup: () => scene({ manage: true, tab: 'g' }) },
+    { kind: 'check', head: 'Quick check', text: 'A blank key with a question mark on a card means…', answers: ['The shortcut is broken', 'Quiz me is on: point at the row to see the keys', 'The shortcut is new'], right: 1, ok: 'Right. Point at the row, or click, to see the keys.', setup: () => scene({ quiz: true }) },
+    { kind: 'check', head: 'Quick check', text: 'A grey box with a warning mark in the window means…', answers: ['Your list is lost', 'A notice; nothing is wrong', 'The app must be updated'], right: 1, ok: 'Right: for example that your list was put back from a safety copy. A red line "Could not save your list" is the sign for a real problem.', setup: () => scene({ manage: true }) },
   ]},
 ];
 
@@ -468,15 +699,13 @@ const LESSONS = [
 const SEEN = new Set();
 let ci = 0, si = 0, solved = false, targetOff = false;
 const store = { get(k) { try { return localStorage.getItem(k) } catch { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch {} } };
-let doneChapters = new Set(JSON.parse(store.get('tour-done') || '[]'));
+let doneChapters = new Set(JSON.parse(store.get('shortcut-done') || '[]'));
 
 function emit(name, data) {
   const st = LESSONS[ci]?.steps[si]; if (!st || solved || st.kind !== 'try') return;
   if (name === 'menu' && st.menuTarget) { markTarget(st.menuTarget); return; }
-  if (name === 'tab' && st.chain && data === 'shortcuts') { markTarget(st.chain[0]); return; }
-  if (name === 'ready' && st.chain) { markTarget(st.chain[1]); return; }
-  if (name === 'ask-remove' && st.chain) { markTarget(st.chain[0]); return; }
-  if ((st.wait === name || st.alt === name) && (name !== 'quiz' || data) && (name !== 'daily' || data) && (name !== 'tab' || data === 'learned')) succeed(st.ok);
+  if (st.hops && st.hops[name] !== undefined) { markTarget(st.hops[name]); return; }
+  if ((st.wait === name || st.alt === name) && (name !== 'quiz' || data) && (name !== 'daily' || data) && (st.need === undefined || st.need === data)) succeed(st.ok);
   else if (name === 'menu' && st.reopenMenu) markTarget(st.target);
 }
 function succeed(msg) {
@@ -495,7 +724,7 @@ function markTarget(t) {
 function renderRail() {
   const total = LESSONS.reduce((n, l) => n + l.steps.length, 0);
   const before = LESSONS.slice(0, ci).reduce((n, l) => n + l.steps.length, 0) + si;
-  document.getElementById('rail').innerHTML = `<div class="brand"><span class="tile">${icon('keycap')}</span><div><h1>Shortcut Overview Tour</h1><small>Learn the app in about 8 minutes</small></div></div>
+  document.getElementById('rail').innerHTML = `<div class="brand"><span class="tile">${icon('keycap')}</span><div><h1>Shortcut Overview Tour</h1><small>Written for Shortcut Overview 0.9.7 · about 12 minutes</small></div></div>
     ${LESSONS.map((l, i) => `<button class="chap ${i === ci ? 'cur' : ''} ${doneChapters.has(i) ? 'done' : ''}" data-ch="${i}">${icon(l.icon)}<span>${l.title}</span><span class="n">${doneChapters.has(i) ? '✓' : l.steps.length + ' steps'}</span></button>`).join('')}
     <button class="chap ${ci === LESSONS.length ? 'cur' : ''}" data-ch="${LESSONS.length}">${icon('trophy')}<span>On your Mac</span></button>
     <div class="bar"><i style="width:${Math.round(100 * Math.min(before, total) / total)}%"></i></div>
@@ -504,15 +733,10 @@ function renderRail() {
 document.getElementById('rail').addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (b) goChapter(+b.dataset.ch); });
 
 function goChapter(i) {
-  ci = i; si = 0; S = START();
-  // Bring the pretend Mac to where that chapter starts.
-  if (i >= 1) S.cover = false;
-  if (i >= 3) { tickNow('Obsidian|Quick switcher', true); }
-  if (i >= 4) S.quiz = false;
-  if (i >= 6) { S.cards[2].rows.push({ n: 'Desktop folder', k: '⌘ ⇧ D' }); }
+  ci = i; si = 0; scene();
   renderStep();
 }
-function tickNow(id, good) { const f = findRow(id); f.c.rows = f.c.rows.filter(r => r !== f.r); f.c.learned++; S.learnedList.push({ n: f.r.n, k: f.r.k, good }); S.week++; }
+function tickNow(id, good) { const f = findRow(id); f.c.rows = f.c.rows.filter(r => r !== f.r); f.c.learned++; S.learnedList.push({ n: f.r.n, k: f.r.k, good, colour: f.c.colour }); S.week++; }
 
 function renderStep() {
   renderRail();
@@ -527,6 +751,7 @@ function renderStep() {
   coach.innerHTML = `<div class="eyebrow">${icon(L.icon)} ${esc(L.title)} <span class="kind">· ${kindName} · step ${si + 1} of ${L.steps.length}</span></div>
     <div><h2>${esc(st.head)}</h2><p>${esc(st.text)}</p>${st.hint ? `<p style="color:var(--muted);font-size:13px">${esc(st.hint)}</p>` : ''}</div>
     <div class="btns">${ci + si > 0 ? '<button class="btn ghost" id="back">Back</button>' : ''}<button class="btn main-b" id="next" ${solved ? '' : 'disabled'}>${si === L.steps.length - 1 ? 'Finish chapter' : 'Next'}</button></div>
+    ${st.list ? `<ul class="signs">${st.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
     ${st.legend ? `<div class="legend">${[['⌘','Command'],['⌥','Option'],['⌃','Control'],['⇧','Shift']].map(([k, n]) => `<button data-k="${k}" class="${SEEN.has(k) ? 'seen' : ''}"><span class="kc">${k}</span><span class="nm">${SEEN.has(k) ? n : '?'}</span></button>`).join('')}</div>` : ''}
     ${st.kind === 'check' ? `<div class="answers">${st.answers.map((a, i) => `<button class="ans" data-a="${i}">${esc(a)}</button>`).join('')}</div>` : ''}
     <p class="feedback" id="fb"></p>`;
@@ -547,22 +772,25 @@ function renderStep() {
 function next() {
   const L = LESSONS[ci];
   if (si < L.steps.length - 1) { si++; renderStep(); return; }
-  doneChapters.add(ci); store.set('tour-done', JSON.stringify([...doneChapters]));
+  doneChapters.add(ci); store.set('shortcut-done', JSON.stringify([...doneChapters]));
   ci++; si = 0; renderStep();
 }
 function back() { if (si > 0) { si--; solved = true; renderStep(); } else if (ci > 0) { goChapter(ci - 1); } }
 
 function renderFinish() {
   const fin = document.getElementById('finish'); fin.hidden = false;
-  S.manage = false; S.menu = false; S.editor = null; S.cover = false; curTarget = null; renderStage();
+  scene(); S.cover = false; curTarget = null; renderStage();
   const items = ['Click the keyboard-key icon in your menu bar. (If you cannot see it, Tidy Bar may have tucked it away.)',
-    'Show the desktop and tick one shortcut you already know.',
-    'Point at a "?" key to check yourself (Quiz me is on).',
-    'Add one shortcut of your own with the + on a card.'];
-  let ticks = JSON.parse(store.get('tour-real') || '[]');
+    'Press ⌃ ⌥ K to bring the cards in front of all windows, and Escape to send them back.',
+    'Tick one shortcut you already know.',
+    'Switch on Quiz me and point at a blank key to check yourself.',
+    'Add one shortcut of your own with the plus on a card.',
+    'Open the window, then How it works, and click a picture to see it bigger.',
+    'Open the Top Panel page, add a heading, pick a shortcut and press Save.'];
+  let ticks = JSON.parse(store.get('shortcut-real') || '[]');
   fin.innerHTML = `<h3>Now try it on your real Mac</h3>${items.map((t, i) => `<label><input type="checkbox" id="real-${i}" ${ticks.includes(i) ? 'checked' : ''}><span>${esc(t)}</span></label>`).join('')}
     <div style="display:flex;gap:8px;margin-top:12px"><button class="btn main-b" id="again">Start the tour again</button></div>`;
-  fin.querySelectorAll('input').forEach((c, i) => c.onchange = () => { ticks = ticks.filter(x => x !== i); if (c.checked) ticks.push(i); store.set('tour-real', JSON.stringify(ticks)); });
+  fin.querySelectorAll('input').forEach((c, i) => c.onchange = () => { ticks = ticks.filter(x => x !== i); if (c.checked) ticks.push(i); store.set('shortcut-real', JSON.stringify(ticks)); });
   document.getElementById('again').onclick = () => goChapter(0);
 }
 
