@@ -268,9 +268,24 @@ public enum Rules {
         return parts
     }
 
+    /// 0.9.9: the four keys ⌃ ⌥ ⇧ ⌘ together are the Hyper key.
+    public static let hyperKeys = ["⌃", "⌥", "⇧", "⌘"]
+
+    /// What the key caps show (0.9.9): ⌃ ⌥ ⇧ ⌘ together become one cap "Hyper", in front;
+    /// every other key stays as it is. The list itself keeps the four keys.
+    public static func displayParts(_ keys: String) -> [String] {
+        let parts = keyParts(keys)
+        guard hyperKeys.allSatisfy(parts.contains) else { return parts }
+        return ["Hyper"] + parts.filter { !hyperKeys.contains($0) }
+    }
+
     /// Tidy what someone typed: trims, one space between keys, letters upper case.
+    /// 0.9.9: the word "hyper" (any case) is written as the four keys ⌃ ⌥ ⇧ ⌘.
     public static func cleanKeys(_ keys: String) -> String {
-        keyParts(keys.trimmingCharacters(in: .whitespacesAndNewlines))
+        var seen = Set<String>()
+        return keyParts(keys.trimmingCharacters(in: .whitespacesAndNewlines))
+            .flatMap { $0.lowercased() == "hyper" ? hyperKeys : [$0] }
+            .filter { !hyperKeys.contains($0) || seen.insert($0).inserted }   // a modifier only once
             .map { $0.count == 1 ? $0.uppercased() : $0 }
             .joined(separator: " ")
     }

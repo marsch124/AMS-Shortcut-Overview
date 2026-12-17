@@ -229,3 +229,9 @@ Two kinds. Open links, which work in the normal app: `amsshortcuts://ontop` (tog
 ## 0.9.8 (29) — 17 Dec 2026
 - Pick shortcut = search popover (see Martin's Top Panel, "add a pick"). Rule `PanelRules.search`, one data test (`testSearchFindsByNameCardKeysAndHyper`). Tests: 48 (before 47).
 - The course page (docs/intro) describes the search box instead of the old menu.
+
+## 0.9.9 (30) — 17 Dec 2026
+- `Rules.displayParts(keys)`: when the key parts hold ⌃ ⌥ ⇧ ⌘ all four, they are drawn as one cap "Hyper" first, then the other keys in their order; otherwise the parts as before. Used by `KeyCaps` (cards, panel, every page, editor preview; Quiz me shows one "?" for Hyper) and the Pick shortcut search lines. Stored keys never change.
+- `Rules.cleanKeys`: a part "hyper" (any case) becomes "⌃ ⌥ ⇧ ⌘"; a modifier typed twice is kept once. Return in a heading name does not press Save. Editor: button "Hyper" after the four modifier buttons, tooltip says so.
+- Martin's Top Panel page: Save also closes the window (`manageWindow.close()`); Cancel unchanged (puts the draft back, window stays).
+- Signs: "Key cap Hyper" = the four keys together (30 signs). Data test `testHyperShowsAsOneKeyAndCanBeTyped`. Tests: 49.

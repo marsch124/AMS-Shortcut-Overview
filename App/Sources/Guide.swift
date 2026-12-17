@@ -66,7 +66,7 @@ enum Guide {
             N(4, "Pick shortcut opens a search box: type a name, an app or keys (\"hyper p\"), then click the line."),
             N(5, "Remove only takes a pick off the panel."),
             N(6, "Add heading starts a new column."),
-            N(7, "Cancel keeps everything as it was; Save puts your changes on the panel."),
+            N(7, "Cancel keeps everything as it was; Save puts your changes on the panel and closes the window."),
             L("\"Put the panel back at the top\" brings back a lost panel."),
         ]),
         GuideSection(title: "The window", colour: "pink", picture: "window",
@@ -178,6 +178,7 @@ enum Guide {
             Sign(name: "Tick in the circle, row crossed out", meaning: "just learned; the row leaves the card."),
             Sign(name: "\"Still know it?\"", meaning: "a learned shortcut came back once after two weeks; tick it if you still know it."),
             Sign(name: "\"Today\"", meaning: "the card shows today's pick."),
+            Sign(name: "Key cap \"Hyper\"", meaning: "the four keys \u{2303} \u{2325} \u{21E7} \u{2318} pressed together."),
             Sign(name: "Blank key with a question mark", meaning: "Quiz me is on for this card; point at the row or click to see the keys."),
             Sign(name: "\"2 more\"", meaning: "more shortcuts than fit; they take turns."),
             Sign(name: "\"N learned\"", meaning: "how many of this app's shortcuts you have learned."),
@@ -213,6 +214,12 @@ enum Guide {
     ]
 
     static let releases: [Release] = [
+        Release(version: "0.9.9 (30)", date: "17 Dec 2026", items: [
+            "New: the Hyper key shows as one key cap. Before, a shortcut with \u{2303} \u{2325} \u{21E7} \u{2318} showed 4 key caps plus its key (5 caps for Hyper P). Now it shows 2: \"Hyper\" and \"P\". This is the same on the desktop cards, the top panel, the Shortcuts page, Learned, Removed, the search in Pick shortcut and the editor's \"Looks like\".",
+            "New: you can type the word hyper in the editor's Keys field (\"hyper p\"), or press the new \"Hyper\" button next to \u{2318} \u{2325} \u{2303} \u{21E7}. The list still stores the four keys, so searching for \u{2318} or for \"hyper\" finds it either way.",
+            "Changed: Save on the Martin's Top Panel page now closes the window (before, the window stayed open after Save). Cancel still only puts your changes back.",
+            "Signs in this app: new line for the \"Hyper\" key cap (30 signs, before 29). Tests: 49 (before 48).",
+        ]),
         Release(version: "0.9.8 (29)", date: "17 Dec 2026", items: [
             "New: search in Pick shortcut (Martin's Top Panel page). Before, Pick shortcut was a menu with one sub-menu per card (16 cards), with no way to search. Now it opens a small window with a search box at the top and every shortcut below it, each with its card and its keys.",
             "Type any part of the name, the card or the keys; every word must match, big or small letters alike. The word \"hyper\" stands for the four keys \u{2303} \u{2325} \u{21E7} \u{2318} together, and a single letter means that key, so \"hyper p\" finds Hyper P only.",

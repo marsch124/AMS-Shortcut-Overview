@@ -541,6 +541,7 @@ struct TopPanelPage: View {
                             TextField("Heading", text: $h.name)
                                 .textFieldStyle(.plain).font(.headline)
                                 .foregroundStyle(CardColours.accent(h.colour))
+                                .onSubmit {}   // Return ends the rename; it must not press Save (which closes the window)
                                 .accessibilityIdentifier("headingName")
                             Spacer()
                             ColourMenu(colour: h.colour, names: PanelRules.colours) { h.colour = $0 }
@@ -576,6 +577,8 @@ struct TopPanelPage: View {
                     draft = model.panel.headings
                     if !draft.isEmpty { model.showPanel = true }
                     AppDelegate.shared.topPanel?.refresh()
+                    // 0.9.9: Save is the end of the job, so the window closes (before it stayed open).
+                    AppDelegate.shared.manageWindow?.close()
                 }
                 .keyboardShortcut(.defaultAction)
                 .buttonStyle(.borderedProminent)
@@ -634,7 +637,7 @@ struct PickShortcutButton: View {
                                 Text(line.shortcut.name)
                                 Text(line.appName).font(.caption).foregroundStyle(.secondary)
                                 Spacer()
-                                Text(taken ? "On this heading" : line.shortcut.keys)
+                                Text(taken ? "On this heading" : Rules.displayParts(line.shortcut.keys).joined(separator: " "))
                                     .font(taken ? .caption : .body)
                                     .foregroundStyle(.secondary)
                             }

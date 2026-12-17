@@ -402,7 +402,7 @@ function renderStage() {
       <button data-act="m-quiz" data-t="m-quiz">${mi('quizq')}Quiz me<span class="sc">${S.quiz ? '✓' : ''}</span></button><hr>
       <span class="info" data-t="m-week">${mi('trophy')}Learned this week: ${wk}</span>
       <span class="info"><span class="bars">${bars}</span>Last 4 weeks: ${[...S.prev, S.week].join(' · ')}, this week last</span>
-      <span class="info">${mi('info')}Version 0.9.8 (29)</span>
+      <span class="info">${mi('info')}Version 0.9.9 (30)</span>
       <button data-act="m-none">${mi('power')}Quit AMS Shortcut Overview<span class="sc">⌘Q</span></button></div>` : '';
 
   const cover = `<div class="win cover ${S.cover ? '' : 'away'}" data-act="cover" data-t="cover" aria-hidden="${!S.cover}">
@@ -448,14 +448,14 @@ function renderStage() {
         <div class="lrow">Show Top Panel<span class="keys">${S.panelOn && S.headings.length ? 'On' : 'Off'}</span></div><div class="lrow">Shortcuts per card: 6<span class="keys st">3 to 12</span></div>
         <div class="lrow">${mi('sun')}Today's shortcuts<span class="keys">${S.daily ? 'On' : 'Off'}</span></div><div class="lrow">${mi('quizq')}Quiz me<span class="keys">${S.quiz ? 'On' : 'Off'}</span></div>
         <div class="lrow">Open at login<span class="keys">On</span></div><div class="lrow"><span class="mbtn">Export my list…</span><span class="mbtn">Bring a list back in…</span></div>
-        <div class="lrow">${mi('info')}Version<span class="keys">0.9.8 (29)</span></div>`;
+        <div class="lrow">${mi('info')}Version<span class="keys">0.9.9 (30)</span></div>`;
     } else if (S.tab === 'g') {
       pane = `<div class="gcourse">Course: learn it with a practice screen</div>
         <div class="ghead" style="color:var(--coral-mark)">The cards on the desktop</div>
         <div class="gpart"><div class="gpicwrap"><div class="gpic" data-act="gpic" data-t="gpic">${guidePic(1)}</div><button class="gcap" data-act="gpic">Click to see it bigger</button></div>
         <ol class="glines">${GUIDE_LINES.map((t, i) => `<li><span class="gn">${i + 1}</span>${esc(t)}</li>`).join('')}</ol></div>`;
     } else {
-      pane = `<div class="ghead" style="color:var(--purple-mark)">Version 0.9.8 (29) · 15 Dec 2026</div><div class="lrow st">• New look for How it works: 18 parts and "Signs in this app", 11 of them with a picture.</div>
+      pane = `<div class="ghead" style="color:var(--purple-mark)">Version 0.9.9 (30) · 15 Dec 2026</div><div class="lrow st">• New look for How it works: 18 parts and "Signs in this app", 11 of them with a picture.</div>
         <div class="ghead" style="color:var(--purple-mark)">Version 0.9.6 (27) · 8 Dec 2026</div><div class="lrow st">• New: How it works starts with a line that opens this app's course.</div>
         <div class="ghead" style="color:var(--purple-mark)">Version 0.9.5 (26) · 7 Dec 2026</div><div class="lrow st">• Fixed: ⌘ , and "Settings…" always open the app's own Settings page.</div>`;
     }
@@ -465,7 +465,7 @@ function renderStage() {
       <div class="tabs">${[['shortcuts','Shortcuts'],['toppanel','Top Panel'],['learned','Learned'],['removed','Removed'],['settings','Settings'],['g','How it works'],['w',"What's new"]].map(([k, l]) =>
         `<button class="${S.tab === k ? 'on' : ''}" data-act="tab" data-tab="${k}" data-t="tab-${k}">${l}</button>`).join('')}</div>
       <div class="pane">${pane}</div>
-      ${S.tab === 'shortcuts' ? `<div class="foot">Version 0.9.8 (29)<span class="sp"></span>
+      ${S.tab === 'shortcuts' ? `<div class="foot">Version 0.9.9 (30)<span class="sp"></span>
         <button class="mbtn" data-act="ready" data-t="ready">Add ready-made app ▾</button><button class="mbtn prim" data-act="m-add">Add shortcut</button>
         ${S.drop ? `<div class="drop">${missing.map(n => n === 'Safari' ? `<button data-act="pick" data-name="${n}" data-t="pick-${n}">${n} (8 shortcuts)</button>` : `<button disabled style="opacity:.45;cursor:default">${n} (8 shortcuts)</button>`).join('')}</div>` : ''}</div>` : ''}
       ${S.confirm ? `<div class="sheet"><div class="box"><b>Remove ${S.confirm} from the desktop?</b>

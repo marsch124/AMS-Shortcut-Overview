@@ -315,7 +315,7 @@ struct KeyCaps: View {
     var hidden = false
     var body: some View {
         HStack(spacing: 2) {
-            ForEach(Array(Rules.keyParts(keys).enumerated()), id: \.offset) { _, part in
+            ForEach(Array(Rules.displayParts(keys).enumerated()), id: \.offset) { _, part in
                 Text(hidden ? "?" : part)
                     .font(.system(size: 12, weight: .medium, design: .rounded))
                     .foregroundStyle(text)

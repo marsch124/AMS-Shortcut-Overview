@@ -53,6 +53,8 @@ struct EditorView: View {
                             Button(m) { keys = (keys.isEmpty ? "" : keys + " ") + m }
                                 .help(help(for: m))
                         }
+                        Button("Hyper") { keys = (keys.isEmpty ? "" : keys + " ") + "Hyper" }
+                            .help("Hyper = \u{2303} \u{2325} \u{21E7} \u{2318} together. You can also type the word hyper.")
                     }
                 }
                 GridRow {

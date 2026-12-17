@@ -59,4 +59,13 @@ final class PanelTests: XCTestCase {
         XCTAssertTrue(PanelRules.search("hyper c", groups: groups).isEmpty)   // "c" in "Spötify" is not the key C
         XCTAssertEqual(PanelRules.search("  hyper\tP ", groups: groups).map(\.shortcut.id), [play.id])
     }
+
+    func testHyperShowsAsOneKeyAndCanBeTyped() {
+        XCTAssertEqual(Rules.displayParts("⌃ ⌥ ⇧ ⌘ P"), ["Hyper", "P"])
+        XCTAssertEqual(Rules.displayParts("⌘ ⇧ ⌃ ⌥ Space"), ["Hyper", "Space"])
+        XCTAssertEqual(Rules.displayParts("⌃ ⌥ Q"), ["⌃", "⌥", "Q"])
+        XCTAssertEqual(Rules.cleanKeys("hyper p"), "⌃ ⌥ ⇧ ⌘ P")
+        XCTAssertEqual(Rules.cleanKeys("Hyper Space"), "⌃ ⌥ ⇧ ⌘ Space")
+        XCTAssertEqual(Rules.cleanKeys("⌘ Hyper P"), "⌘ ⌃ ⌥ ⇧ P")
+    }
 }
