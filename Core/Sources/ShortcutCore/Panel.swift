@@ -60,6 +60,31 @@ public struct PanelBox: Equatable {
 }
 
 public enum PanelRules {
+    /// 0.9.8: search in Pick shortcut. Every word must be found in the shortcut's name, its card's
+    /// name or its keys (case and accents ignored). "hyper" stands for ⌃ ⌥ ⇧ ⌘ together; a word of one
+    /// letter or sign must be one of the keys (Rules.keyParts), so "hyper p" finds Hyper P and not every "p" in a name.
+    /// An empty search keeps every shortcut. Cards and shortcuts on the Removed page are left out.
+    public static func search(_ text: String, groups: [AppGroup]) -> [PanelLine] {
+        let fold: (String) -> String = { $0.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil) }
+        let words = fold(text).split(whereSeparator: { $0.isWhitespace }).map(String.init)
+        var out: [PanelLine] = []
+        for g in groups where g.removedAt == nil {
+            for s in g.shortcuts where s.removedAt == nil {
+                let keys = fold(s.keys)
+                let keyParts = Set(Rules.keyParts(s.keys.replacingOccurrences(of: "+", with: " ")).map(fold))
+                let hay = fold(s.name + " " + g.name) + " " + keys
+                let hyper = ["⌃", "⌥", "⇧", "⌘"].allSatisfy(keys.contains)
+                let ok = words.allSatisfy { w in
+                    if w == "hyper" { return hyper }
+                    if w.count == 1 { return keyParts.contains(w) }
+                    return hay.contains(w)
+                }
+                if ok { out.append(PanelLine(shortcut: s, appName: g.name)) }
+            }
+        }
+        return out
+    }
+
     public static let minWidth = 320.0
     /// Width of one heading's column when nothing was set yet.
     public static let columnWidth = 240.0

@@ -533,18 +533,8 @@ struct TopPanelPage: View {
                                     .help("Takes it off the panel only. It stays on its card.")
                             }
                         }
-                        Menu("Pick shortcut") {
-                            ForEach(model.groups) { g in
-                                Menu(g.name) {
-                                    ForEach(g.shortcuts.filter { $0.removedAt == nil }) { s in
-                                        Button("\(s.name)   \(s.keys)") { h.picks.append(s.id) }
-                                            .disabled(h.picks.contains(s.id))
-                                    }
-                                }
-                            }
-                        }
-                        .fixedSize()
-                        .accessibilityIdentifier("pickShortcut-\(h.name)")
+                        PickShortcutButton(groups: model.library.groups, picks: $h.picks)
+                            .accessibilityIdentifier("pickShortcut-\(h.name)")
                     } header: {
                         HStack(spacing: 6) {
                             Circle().fill(CardColours.accent(h.colour)).frame(width: 12, height: 12)
@@ -598,6 +588,69 @@ struct TopPanelPage: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .onAppear { if !loaded { draft = model.panel.headings; loaded = true } }
+    }
+}
+
+/// 0.9.8: Pick shortcut opens a small window with a search box (before: a menu per card, no search).
+/// Type part of the name, the card or the keys ("hyper p" finds ⌃ ⌥ ⇧ ⌘ P); a click adds it.
+struct PickShortcutButton: View {
+    let groups: [AppGroup]
+    @Binding var picks: [UUID]
+    @State private var open = false
+    @State private var text = ""
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        Button { text = ""; open = true } label: {
+            Label("Pick shortcut", systemImage: "magnifyingglass")
+        }
+        .popover(isPresented: $open, arrowEdge: .bottom) {
+            let found = PanelRules.search(text, groups: groups)
+            VStack(alignment: .leading, spacing: 6) {
+                TextField("Search name, app or keys — e.g. hyper p", text: $text)
+                    .textFieldStyle(.roundedBorder)
+                    .focused($focused)
+                    .onSubmit {
+                        guard !text.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+                        if let first = found.first(where: { !picks.contains($0.shortcut.id) }) {
+                            picks.append(first.shortcut.id); open = false
+                        }
+                    }
+                    .accessibilityIdentifier("pickSearch")
+                if found.isEmpty {
+                    Text("Not on any card. Add it on the Shortcuts page first, then pick it here.")
+                        .font(.caption).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Text("Click a line, or press Return for the first one, to add it under this heading.")
+                        .font(.caption).foregroundStyle(.secondary)
+                    List(found) { line in
+                        let taken = picks.contains(line.shortcut.id)
+                        Button {
+                            picks.append(line.shortcut.id)
+                            open = false
+                        } label: {
+                            HStack(spacing: 6) {
+                                Text(line.shortcut.name)
+                                Text(line.appName).font(.caption).foregroundStyle(.secondary)
+                                Spacer()
+                                Text(taken ? "On this heading" : line.shortcut.keys)
+                                    .font(taken ? .caption : .body)
+                                    .foregroundStyle(.secondary)
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(taken)
+                    }
+                    .listStyle(.plain)
+                    .accessibilityIdentifier("pickResults")
+                }
+            }
+            .padding(10)
+            .frame(width: 440, height: 360, alignment: .top)
+            .task { try? await Task.sleep(nanoseconds: 100_000_000); focused = true }
+        }
     }
 }
 

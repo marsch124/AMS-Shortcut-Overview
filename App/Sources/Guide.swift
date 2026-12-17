@@ -63,7 +63,7 @@ enum Guide {
             N(1, "A heading: click its name to rename it."),
             N(2, "The Colour menu lists the colours by name."),
             N(3, "Remove heading takes its picks off the panel; the shortcuts stay on their cards."),
-            N(4, "Pick shortcut lists every shortcut by app."),
+            N(4, "Pick shortcut opens a search box: type a name, an app or keys (\"hyper p\"), then click the line."),
             N(5, "Remove only takes a pick off the panel."),
             N(6, "Add heading starts a new column."),
             N(7, "Cancel keeps everything as it was; Save puts your changes on the panel."),
@@ -213,6 +213,13 @@ enum Guide {
     ]
 
     static let releases: [Release] = [
+        Release(version: "0.9.8 (29)", date: "17 Dec 2026", items: [
+            "New: search in Pick shortcut (Martin's Top Panel page). Before, Pick shortcut was a menu with one sub-menu per card (16 cards), with no way to search. Now it opens a small window with a search box at the top and every shortcut below it, each with its card and its keys.",
+            "Type any part of the name, the card or the keys; every word must match, big or small letters alike. The word \"hyper\" stands for the four keys \u{2303} \u{2325} \u{21E7} \u{2318} together, and a single letter means that key, so \"hyper p\" finds Hyper P only.",
+            "Click a line, or press Return to take the first one, to put it under the heading; the window closes. A shortcut already under this heading says \"On this heading\" and cannot be picked twice.",
+            "When nothing matches, the window says so: the shortcut is not on any card yet. Add it on the Shortcuts page first, then pick it.",
+            "Also fixed: the practice page (the course) still showed Pick shortcut as a menu; it now says search box. Nothing else changed. Tests: 48 (before 47).",
+        ]),
         Release(version: "0.9.7 (28)", date: "15 Dec 2026", items: [
             "New look for How it works. Before, it was 16 parts of long paragraphs plus the signs, with 1 small picture (the cards, by day and night). Now it is 18 parts plus \"Signs in this app\": 11 parts show a picture of the real screen, by day and by night, with an invented list (never your own), and each part has 3 to 8 short lines of one sentence.",
             "Busy pictures have numbered circles (black by day, white by night); each line starts with the same number. The 11 pictures: the cards, Martin's Top Panel, designing the panel, the window, adding a shortcut, ready-made apps, Learned, Removed, Today's shortcuts, Quiz me and Settings.",

@@ -43,4 +43,20 @@ final class PanelTests: XCTestCase {
         let again = try ShortcutLibrary.decode(try lib.encoded())
         XCTAssertEqual(again.panel, lib.panel)
     }
+
+    func testSearchFindsByNameCardKeysAndHyper() {
+        let play = Shortcut(name: "Play or pause", keys: "⌃ ⌥ ⇧ ⌘ P")
+        let copy = Shortcut(name: "Copy the path", keys: "⌘ ⌥ C")
+        let gone = Shortcut(name: "Play old", keys: "⌘ P", removedAt: Date())
+        let groups = [AppGroup(name: "Spötify", colour: "green", shortcuts: [play, gone]),
+                      AppGroup(name: "Finder", colour: "blue", shortcuts: [copy])]
+        XCTAssertEqual(PanelRules.search("", groups: groups).map(\.shortcut.id), [play.id, copy.id])
+        XCTAssertEqual(PanelRules.search("spotify", groups: groups).map(\.shortcut.id), [play.id])
+        XCTAssertEqual(PanelRules.search("hyper p", groups: groups).map(\.shortcut.id), [play.id])
+        XCTAssertEqual(PanelRules.search("PATH finder", groups: groups).map(\.shortcut.id), [copy.id])
+        XCTAssertTrue(PanelRules.search("play old", groups: groups).isEmpty)
+        XCTAssertTrue(PanelRules.search("hyper", groups: [groups[1]]).isEmpty)
+        XCTAssertTrue(PanelRules.search("hyper c", groups: groups).isEmpty)   // "c" in "Spötify" is not the key C
+        XCTAssertEqual(PanelRules.search("  hyper\tP ", groups: groups).map(\.shortcut.id), [play.id])
+    }
 }

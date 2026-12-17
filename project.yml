@@ -18,8 +18,8 @@ targets:
       path: App/Config/Info.plist
       properties:
         CFBundleDisplayName: AMS Shortcut Overview
-        CFBundleShortVersionString: "0.9.7"
-        CFBundleVersion: "28"
+        CFBundleShortVersionString: "0.9.8"
+        CFBundleVersion: "29"
         CFBundleIconFile: AppIcon
         LSUIElement: true
         CFBundleURLTypes:
