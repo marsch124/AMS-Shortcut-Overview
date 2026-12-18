@@ -32,11 +32,13 @@ enum Guide {
             N(6, "The keys to press: \u{2318} is Command, \u{2325} Option, \u{2303} Control, \u{21E7} Shift."),
             N(7, "More shortcuts wait than fit on the card; the next ones move up as you learn."),
             L("Cards that do not fit in one row go into a second row above."),
+            L("A card or panel heading named after an installed app shows that app's small icon."),
         ]),
         GuideSection(title: "Seeing the cards", colour: "purple", lines: [
             L("The cards lie behind your windows; press \u{2303} \u{2325} K in any app to bring them in front."),
+            L("Everything behind them turns darker, so the cards stand out."),
             L("In Alfred, type \"keys\" and press Return."),
-            L("Escape, \u{2303} \u{2325} K again or a click anywhere else sends them back."),
+            L("Escape, \u{2303} \u{2325} K again or a click anywhere else, also on the dark layer, sends them back."),
             L("While they are in front, ticks and the plus work, \u{2318} , opens Settings and \u{2318} N adds a shortcut."),
             L("You can drag a card by its heading onto another card right there."),
         ]),
@@ -186,6 +188,7 @@ enum Guide {
             Sign(name: "Three lines \u{2261}", meaning: "drag here: a card's heading, or the strip of Martin's Top Panel."),
             Sign(name: "Slanted lines in the panel's corner", meaning: "drag to make Martin's Top Panel wider or narrower."),
             Sign(name: "Pen on the panel", meaning: "opens the page where you design Martin's Top Panel."),
+            Sign(name: "Dark layer over the screen", meaning: "the cards are in front; a click on it sends them back."),
             Sign(name: "Coloured dot", meaning: "the colour of an app or a heading; the \"Colour\" menu next to it changes it by name."),
         ]),
         SignGroup(title: "In the menu, Settings and Learned", signs: [
@@ -214,6 +217,15 @@ enum Guide {
     ]
 
     static let releases: [Release] = [
+        Release(version: "0.10 (31)", date: "18 Dec 2026", items: [
+            "New, your ask: each card's heading shows the small icon of its app, between \u{2261} and the name. Before, a heading was only \u{2261} and the name. The icon comes from the app installed on this Mac: \"Hand Over capture\" and \"Hand Over marking\" show AMS Hand Over, \"Fusion\" shows Autodesk Fusion, \"Finder\" the Finder. A card matches an app only when its name is the app's name, or starts with it.",
+            "A card with no matching app (for example \"My apps' keys\") shows no icon and no empty gap. Dragging a card by its heading works as before.",
+            "Martin's Top Panel: a heading named after an app shows its icon too.",
+            "New, your ask: when the cards come in front (\u{2303} \u{2325} K, the menu or Alfred), everything behind them turns darker (45 % black, the same by day and night) on every screen, so the cards and the panel stand out. Before, the busy windows behind stayed fully bright.",
+            "The dark layer fades in and out quickly with the cards. A click on it sends the cards back, like a click anywhere else; Escape and \u{2303} \u{2325} K still work. It never stays when the cards go back.",
+            "Changed: while the cards are in front, \u{2318} , and \u{2318} N (and the + on a card) send the cards back first, so the window never opens under the dark layer.",
+            "Signs in this app: new line for the dark layer (31 signs, before 30). Tests: 50 (before 49).",
+        ]),
         Release(version: "0.9.9 (30)", date: "17 Dec 2026", items: [
             "New: the Hyper key shows as one key cap. Before, a shortcut with \u{2303} \u{2325} \u{21E7} \u{2318} showed 4 key caps plus its key (5 caps for Hyper P). Now it shows 2: \"Hyper\" and \"P\". This is the same on the desktop cards, the top panel, the Shortcuts page, Learned, Removed, the search in Pick shortcut and the editor's \"Looks like\".",
             "New: you can type the word hyper in the editor's Keys field (\"hyper p\"), or press the new \"Hyper\" button next to \u{2318} \u{2325} \u{2303} \u{21E7}. The list still stores the four keys, so searching for \u{2318} or for \"hyper\" finds it either way.",

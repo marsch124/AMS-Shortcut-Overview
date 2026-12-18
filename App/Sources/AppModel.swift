@@ -214,6 +214,7 @@ final class AppModel: ObservableObject {
 
     /// Asks where, then writes the whole list as one file to keep anywhere.
     func exportList() {
+        if AppDelegate.shared?.desktop?.onTop == true { AppDelegate.shared?.desktop?.setOnTop(false) }
         let panel = NSSavePanel()
         panel.title = "Export my list"
         panel.message = "One file with every app and shortcut, learned and removed ones too."
@@ -254,6 +255,7 @@ final class AppModel: ObservableObject {
 
     /// Asks which file, checks it, and then waits for the "Replace your list?" answer.
     func chooseListToBringIn() {
+        if AppDelegate.shared?.desktop?.onTop == true { AppDelegate.shared?.desktop?.setOnTop(false) }
         let panel = NSOpenPanel()
         panel.title = "Bring a list back in"
         panel.message = "Choose a list you exported earlier."

@@ -179,8 +179,11 @@ struct TopPanelView: View {
         let c = CardColours.of(h.colour, dark: scheme == .dark)
         let lines = model.panelLines(h)
         return VStack(alignment: .leading, spacing: 3) {
-            Text(h.name).font(.headline).foregroundStyle(c.title).lineLimit(2)
-                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 5) {
+                CardAppIcon(name: h.name)
+                Text(h.name).font(.headline).foregroundStyle(c.title).lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if lines.isEmpty {
                 Text("Nothing picked yet. Click the pen to pick shortcuts.").font(.caption).foregroundStyle(c.mark)
             }

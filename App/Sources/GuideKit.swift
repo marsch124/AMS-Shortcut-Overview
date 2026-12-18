@@ -228,6 +228,7 @@ enum GuideViewer {
         let view = GuideViewerView(section: section, zoom: GuideZoom.forScreen(natural: natural, lines: section.lines.count, screen: screen),
                                    close: { window?.close() })
         window?.close()
+        if AppDelegate.shared?.desktop?.onTop == true { AppDelegate.shared?.desktop?.setOnTop(false) }
         let made = NSWindow(contentViewController: NSHostingController(rootView: view))
         made.title = "How it works"
         made.styleMask = [.titled, .closable]

@@ -45,12 +45,47 @@ final class DesktopPanel: NSPanel {
     }
 }
 
+/// 0.10: a full-screen layer, 45 % black by day and night, just below the cards in front.
+final class DimPanel: NSPanel {
+    var onClick: (() -> Void)?
+    init(frame: NSRect) {
+        super.init(contentRect: frame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        level = NSWindow.Level(rawValue: NSWindow.Level.popUpMenu.rawValue - 1)
+        collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenAuxiliary]
+        backgroundColor = NSColor.black.withAlphaComponent(0.45)
+        isOpaque = false
+        hasShadow = false
+        hidesOnDeactivate = false
+        isReleasedWhenClosed = false
+        setFrame(frame, display: false)
+        setAccessibilityIdentifier("dimLayer")
+        let v = DimView(frame: NSRect(origin: .zero, size: frame.size))
+        v.owner = self
+        contentView = v
+    }
+    override var canBecomeKey: Bool { false }
+    /// A layer on its way out takes no clicks.
+    func retire() { onClick = nil; ignoresMouseEvents = true }
+    override func mouseDown(with event: NSEvent) { onClick?() }
+    override func rightMouseDown(with event: NSEvent) { onClick?() }
+}
+
+/// Takes the very first click, even while another app is active.
+final class DimView: NSView {
+    weak var owner: DimPanel?
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+    override func mouseDown(with event: NSEvent) { owner?.onClick?() }
+    override func rightMouseDown(with event: NSEvent) { owner?.onClick?() }
+}
+
 @MainActor
 final class DesktopController {
     let panel = DesktopPanel()
     private let host: NSHostingView<CardStrip>
     private var bag = Set<AnyCancellable>()
     private var clickAway: Any?
+    /// 0.10: the dark see-through layers behind the cards while they are in front, one per screen.
+    private var dims: [DimPanel] = []
     /// The cards are in front of all windows (⌃ ⌥ K, the menu or the Alfred keyword).
     private(set) var onTop = false
 
@@ -64,7 +99,12 @@ final class DesktopController {
             .sink { [weak self] _ in DispatchQueue.main.async { self?.refresh() } }
             .store(in: &bag)
         NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)
-            .sink { [weak self] _ in self?.refresh() }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                guard let self else { return }
+                if self.onTop { self.showDim(true, rebuild: true) }
+                self.refresh()
+            }
             .store(in: &bag)
         refresh()
     }
@@ -73,6 +113,8 @@ final class DesktopController {
         let model = AppModel.shared
         panel.appearance = model.look == "day" ? NSAppearance(named: .aqua)
             : model.look == "night" ? NSAppearance(named: .darkAqua) : nil
+        // 0.10: the dim layer follows the cards: none without visible cards, back when they return.
+        if onTop { showDim(!model.visibleGroups.isEmpty) }
         guard model.showCards || onTop, !model.visibleGroups.isEmpty, let screen = NSScreen.screens.first else {
             panel.orderOut(nil); return
         }
@@ -110,9 +152,38 @@ final class DesktopController {
         } else if panel.isKeyWindow {
             panel.resignKey()
         }
+        showDim(on)
         // 0.8: the top panel comes in front and goes back with the cards.
         AppDelegate.shared?.topPanel?.setOnTop(on)
         refresh()
+    }
+
+    /// 0.10: fades the dim layer in on every screen, just below the cards and the panel; fades it out
+    /// and removes it when the cards go back. A click on it sends the cards back.
+    private func showDim(_ on: Bool, rebuild: Bool = false) {
+        // Repeated presses keep the layers already shown.
+        if on, !rebuild, !dims.isEmpty { return }
+        let old = dims
+        dims = []
+        for d in old {
+            d.retire()
+            NSAnimationContext.runAnimationGroup({ ctx in
+                ctx.duration = 0.15
+                d.animator().alphaValue = 0
+            }, completionHandler: { d.orderOut(nil) })
+        }
+        guard on, !AppModel.shared.visibleGroups.isEmpty else { return }
+        for screen in NSScreen.screens {
+            let d = DimPanel(frame: screen.frame)
+            d.onClick = { [weak self] in self?.setOnTop(false) }
+            d.alphaValue = 0
+            d.orderFrontRegardless()
+            NSAnimationContext.runAnimationGroup { ctx in
+                ctx.duration = 0.15
+                d.animator().alphaValue = 1
+            }
+            dims.append(d)
+        }
     }
 
     /// The cards' own view (for picture mode).
@@ -205,6 +276,7 @@ struct AppCard: View {
                 HStack(spacing: 5) {
                     Text("≡").font(.headline).foregroundStyle(c.title.opacity(0.55))
                         .accessibilityIdentifier("cardGrip-\(group.name)")
+                    CardAppIcon(name: group.name)
                     Text(group.name).font(.headline).foregroundStyle(c.title)
                 }
                 .contentShape(Rectangle())

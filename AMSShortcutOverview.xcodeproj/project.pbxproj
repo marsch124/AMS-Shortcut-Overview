@@ -36,6 +36,7 @@
 		A0F29A3A18158BC0688BE28C /* DesktopCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3174A84212937FB7C1588CA /* DesktopCards.swift */; };
 		A3E36D0717956F48C8329968 /* ManageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEFFDD30C01D211A946F0642 /* ManageView.swift */; };
 		A54DE9F058DADAC8B25B31C8 /* guide-editor-day.png in Resources */ = {isa = PBXBuildFile; fileRef = 0157773A9F712271A100CD56 /* guide-editor-day.png */; };
+		A65914357A13CEDDD826AA49 /* AppIcons.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF35C6C1A7A84DD5F70B05E9 /* AppIcons.swift */; };
 		AE75BC1DFCE8067773181DF4 /* guide-settings-day.png in Resources */ = {isa = PBXBuildFile; fileRef = 37A281B6321FB034609BE673 /* guide-settings-day.png */; };
 		BCDEDB141BF1781C6B4BD758 /* guide-removed-day.png in Resources */ = {isa = PBXBuildFile; fileRef = 43BB03E0C89D65FDC8F33966 /* guide-removed-day.png */; };
 		C094A9D051DB35922B7E0DF6 /* guide-panel-day.png in Resources */ = {isa = PBXBuildFile; fileRef = D9211FC83A87501CA1050E2F /* guide-panel-day.png */; };
@@ -86,6 +87,7 @@
 		DC64676D06399A62CC4E895C /* cards-day.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "cards-day.png"; sourceTree = "<group>"; };
 		DD404BAF4A4719568CC86F87 /* guide-removed-night.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "guide-removed-night.png"; sourceTree = "<group>"; };
 		DEFFDD30C01D211A946F0642 /* ManageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManageView.swift; sourceTree = "<group>"; };
+		DF35C6C1A7A84DD5F70B05E9 /* AppIcons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIcons.swift; sourceTree = "<group>"; };
 		EE4CC534397CDD7695551093 /* Keeper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keeper.swift; sourceTree = "<group>"; };
 		F09810AA695D14F6248457EF /* TopPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopPanel.swift; sourceTree = "<group>"; };
 		F17B01BE3C1FCBECA7504530 /* guide-panelpage-night.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "guide-panelpage-night.png"; sourceTree = "<group>"; };
@@ -111,6 +113,7 @@
 			isa = PBXGroup;
 			children = (
 				084FEA29FD9FFACA61A0D790 /* AppDelegate.swift */,
+				DF35C6C1A7A84DD5F70B05E9 /* AppIcons.swift */,
 				AC080356F32D5A371EDC65C0 /* AppModel.swift */,
 				B3174A84212937FB7C1588CA /* DesktopCards.swift */,
 				746914B30C0AF4048DC3BB68 /* EditorView.swift */,
@@ -305,6 +308,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				D13560E8976A4228EEDB7A19 /* AppDelegate.swift in Sources */,
+				A65914357A13CEDDD826AA49 /* AppIcons.swift in Sources */,
 				316C625CDB49831D401C2E93 /* AppModel.swift in Sources */,
 				A0F29A3A18158BC0688BE28C /* DesktopCards.swift in Sources */,
 				871E07798E5C55B3B70DAB40 /* EditorView.swift in Sources */,

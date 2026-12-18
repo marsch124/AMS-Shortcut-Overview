@@ -96,6 +96,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         statusItem.menu = menu
 
         desktop = DesktopController(model: model)
+        AppIcons.preload { [weak self] in self?.model.objectWillChange.send(); self?.desktop?.refresh(); self?.topPanel?.refresh() }
         topPanel = TopPanelController(model: model)
         hotKey = HotKey { [weak self] in self?.desktop?.toggleOnTop() }
         // On a test list the app shows as a normal app (Dock icon), so click checks can find it.
@@ -225,6 +226,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     // MARK: Windows
 
     @objc func openManage() {
+        // 0.10: a window never opens under the dim layer: the cards go back first.
+        if desktop?.onTop == true { desktop?.setOnTop(false) }
         if manageWindow == nil {
             let w = NSWindow(contentViewController: NSHostingController(rootView: ManageView(model: model)))
             w.title = "AMS Shortcut Overview"
@@ -260,6 +263,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func openEditor(shortcut: Shortcut?, appName: String) {
+        if desktop?.onTop == true { desktop?.setOnTop(false) }
         editorWindow?.close()
         let w = NSWindow(contentRect: .zero, styleMask: [.titled, .closable], backing: .buffered, defer: false)
         let view = EditorView(model: model, original: shortcut, appName: appName) { [weak w] in w?.close() }
