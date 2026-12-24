@@ -217,6 +217,9 @@ enum Guide {
     ]
 
     static let releases: [Release] = [
+        Release(version: "0.10.1 (32)", date: "24 Dec 2026", items: [
+            "Changed: the icon in the menu bar takes less room: its place is now as wide as the picture (18 points, before 22). The picture itself is the same size. Before: 2 empty points on each side, so the gaps beside it looked too wide.",
+        ]),
         Release(version: "0.10 (31)", date: "18 Dec 2026", items: [
             "New, your ask: each card's heading shows the small icon of its app, between \u{2261} and the name. Before, a heading was only \u{2261} and the name. The icon comes from the app installed on this Mac: \"Hand Over capture\" and \"Hand Over marking\" show AMS Hand Over, \"Fusion\" shows Autodesk Fusion, \"Finder\" the Finder. A card matches an app only when its name is the app's name, or starts with it.",
             "A card with no matching app (for example \"My apps' keys\") shows no icon and no empty gap. Dragging a card by its heading works as before.",

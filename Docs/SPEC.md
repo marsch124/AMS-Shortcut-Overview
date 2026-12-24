@@ -243,3 +243,6 @@ Two kinds. Open links, which work in the normal app: `amsshortcuts://ontop` (tog
 - Dim layer: while the cards are in front, one borderless panel per screen (full screen frame), black 45 % (same by day and night), level just below the cards and the panel (popUpMenu − 1), fades in and out in 0.15 s; on going back it is ordered out. A click (left or right) on it sends the cards back. Repeated presses keep the shown layers; a fading layer takes no clicks; a screen change rebuilds them; no visible cards = no layer. Opening the window or the editor sends the cards back first. Escape, ⌃ ⌥ K and click-away unchanged.
 - Signs: "Dark layer over the screen" (31 signs). Data test `testCardNamesFindTheirApps`. Tests: 50.
 
+
+## 0.10.1 (32), 24 Dec 2026
+- The menu bar item is 18 points long (was `NSStatusItem.squareLength` = 22), as wide as its picture; on screen plus the Mac's own spacing.

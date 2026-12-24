@@ -87,7 +87,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // Deck Mate (266), right of Tidy Bar's line, so it always shows and never sits behind the notch.
         let placeKey = "NSStatusItem Preferred Position shortcutOverview"
         if UserDefaults.standard.object(forKey: placeKey) == nil { UserDefaults.standard.set(222, forKey: placeKey) }
-        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        statusItem = NSStatusBar.system.statusItem(withLength: 18)   // 0.10.1: as wide as the picture; the square was 22, with 2 empty points on each side
         statusItem.autosaveName = "shortcutOverview"
         statusItem.button?.image = keysMenuBarImage()
         statusItem.button?.setAccessibilityLabel("AMS Shortcut Overview")
